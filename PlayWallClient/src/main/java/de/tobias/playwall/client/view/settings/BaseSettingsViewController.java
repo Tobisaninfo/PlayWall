@@ -29,4 +29,12 @@ public abstract class BaseSettingsViewController<P> extends ParamViewControllerB
 	{
 		this.client = client;
 	}
+
+	protected void onPageShown()
+	{
+	}
+
+	protected void onPageHidden()
+	{
+	}
 }

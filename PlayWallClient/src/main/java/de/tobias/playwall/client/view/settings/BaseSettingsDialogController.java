@@ -49,6 +49,8 @@ public abstract class BaseSettingsDialogController<P> extends ParamDialogBase<P>
 	protected final FluentClient client;
 
 	protected final List<BaseSettingsViewController<P>> settingViewController = new ArrayList<>();
+	private SettingsCategory currentCategory;
+	private boolean dialogShown;
 
 	protected Stage stage;
 
@@ -78,6 +80,8 @@ public abstract class BaseSettingsDialogController<P> extends ParamDialogBase<P>
 		super.initStage(stageContainer, stage);
 
 		this.stage = stage;
+		this.stage.setOnShown(_ -> onDialogShown());
+		this.stage.setOnHidden(_ -> onDialogHidden());
 
 		stage.setResizable(true);
 
@@ -106,6 +110,8 @@ public abstract class BaseSettingsDialogController<P> extends ParamDialogBase<P>
 		// Need to force JavaFX to compute layout and style for new tab (works for the initial tab, but not for any further tab, especially in tests)
 		settingsPageContainer.applyCss();
 		settingsPageContainer.layout();
+
+		updateSelectedCategory(category);
 
 		return (BaseSettingsViewController<P>) category.getSettingsPageController();
 	}
@@ -146,5 +152,53 @@ public abstract class BaseSettingsDialogController<P> extends ParamDialogBase<P>
 		settingViewController.forEach(BaseSettingsViewController::cleanup);
 
 		getStageContainer().ifPresent(NVCStage::close);
+	}
+
+	private void updateSelectedCategory(SettingsCategory category)
+	{
+		if(category == currentCategory)
+		{
+			return;
+		}
+
+		final SettingsCategory previous = currentCategory;
+		currentCategory = category;
+
+		if(dialogShown)
+		{
+			if(previous != null)
+			{
+				previous.getSettingsPageController().onPageHidden();
+			}
+			category.getSettingsPageController().onPageShown();
+		}
+	}
+
+	private void onDialogShown()
+	{
+		if(dialogShown)
+		{
+			return;
+		}
+		dialogShown = true;
+
+		if(currentCategory != null)
+		{
+			currentCategory.getSettingsPageController().onPageShown();
+		}
+	}
+
+	private void onDialogHidden()
+	{
+		if(!dialogShown)
+		{
+			return;
+		}
+		dialogShown = false;
+
+		if(currentCategory != null)
+		{
+			currentCategory.getSettingsPageController().onPageHidden();
+		}
 	}
 }

@@ -35,12 +35,14 @@ import javafx.scene.input.KeyCode;
 import javafx.stage.Modality;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
 /**
  * Viewcontroller for the mapping page in the project settings dialog.
  */
+@Slf4j
 @SuppressWarnings("java:S110")
 @ViewController(path = "de/tobias/playwall/client/view/settings/project", view = "ProjectSettingsMappingPageView", applyToStage = false)
 public class ProjectSettingsMappingViewController extends BaseProjectSettingsViewController
@@ -257,6 +259,20 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	public void cleanup()
 	{
 		// Nothing to do
+	}
+
+	// Container Event Handler
+
+	@Override
+	protected void onPageShown()
+	{
+		log.info("Page shown");
+	}
+
+	@Override
+	protected void onPageHidden()
+	{
+		log.info("Page hidden");
 	}
 
 	// Event Handler
