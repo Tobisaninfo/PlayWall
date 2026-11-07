@@ -7,6 +7,8 @@ import de.thecodelabs.midi.mapping.feedback.FeedbackState;
 import de.thecodelabs.midi.mapping.input.InputKey;
 import de.thecodelabs.midi.mapping.input.KeyboardInputKey;
 import de.thecodelabs.midi.mapping.input.MidiInputKey;
+import de.thecodelabs.midi.midi.Midi;
+import de.thecodelabs.midi.midi.message.MidiMessageListener;
 import de.thecodelabs.utils.ui.Alerts;
 import de.thecodelabs.utils.util.Localization;
 import de.tobias.playwall.client.Strings;
@@ -27,6 +29,7 @@ import de.tobias.playwall.client.domain.project.view.settings.mapping.cell.MidiD
 import de.tobias.playwall.client.event.UpdateMessageEventHandler;
 import de.tobias.playwall.client.net.FluentClient;
 import de.tobias.playwall.client.view.components.PlayWallButton;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -96,6 +99,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	private final ClientProjectController projectController;
 	private final UpdateMessageEventHandler eventHandler;
 	private final MidiCoordinator midiCoordinator;
+	private final Midi midi;
 	private final MappingRegistry mappingRegistry;
 	private final Map<Class<? extends Action>, ActionTab> actionTabMap = FXCollections.observableHashMap();
 
@@ -111,14 +115,23 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	private Map<UUID, Mapping> mappings;
 	private UUID selectedMapping;
 
+	private final MidiMessageListener midiMessageListener;
+
 	@InjectConstructor
-	public ProjectSettingsMappingViewController(FluentClient client, UpdateMessageEventHandler eventHandler, ClientProjectController projectController, MidiCoordinator midiCoordinator, MappingRegistry mappingRegistry)
+	public ProjectSettingsMappingViewController(FluentClient client, UpdateMessageEventHandler eventHandler, ClientProjectController projectController, MidiCoordinator midiCoordinator, Midi midi, MappingRegistry mappingRegistry)
 	{
 		super(client);
 		this.projectController = projectController;
 		this.eventHandler = eventHandler;
 		this.midiCoordinator = midiCoordinator;
+		this.midi = midi;
 		this.mappingRegistry = mappingRegistry;
+
+		this.midiMessageListener = midiMessage -> {
+			Platform.runLater(() ->
+					mappingListView.getSelectionModel().select(new MidiInputKey(midiMessage.getPayload()[0])));
+			midiMessage.consume();
+		};
 	}
 
 	@Override
@@ -266,13 +279,19 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	@Override
 	protected void onPageShown()
 	{
-		log.info("Page shown");
+		if(midi.getDevice() != null)
+		{
+			midi.getDevice().getPublisher().addMidiListener(midiMessageListener, 5);
+		}
 	}
 
 	@Override
 	protected void onPageHidden()
 	{
-		log.info("Page hidden");
+		if(midi.getDevice() != null)
+		{
+			midi.getDevice().getPublisher().removeMidiListener(midiMessageListener);
+		}
 	}
 
 	// Event Handler
