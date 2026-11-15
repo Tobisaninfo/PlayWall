@@ -5,4 +5,9 @@ public interface AutoFeedbackColor
 	boolean isAutoColorMode();
 
 	void setAutoColorMode(boolean enabled);
+
+	default boolean supportAutoFeedback()
+	{
+		return true;
+	}
 }

@@ -43,4 +43,10 @@ public class PageAction implements Action, AutoFeedbackColor
 		}
 		return string;
 	}
+
+	@Override
+	public boolean supportAutoFeedback()
+	{
+		return pageActionMode == PageAction.PageActionMode.JUMP;
+	}
 }

@@ -56,6 +56,8 @@ public abstract class ActionSettingsViewController extends NVC
 
 	public void createFeedbackValueViews(InputKey key, Action action, List<? extends FeedbackState> feedbackStates, MidiCoordinator midiCoordinator)
 	{
+		// reset ui components, view gets reused
+		autoColorModeCheckBox.setSelected(false);
 		feedbackValueContainer.getChildren().clear();
 		feedbackValueSettingsViewControllers = new LinkedList<>();
 
@@ -105,7 +107,7 @@ public abstract class ActionSettingsViewController extends NVC
 			label.getStyleClass().add("sub-headline");
 			feedbackValueContainer.getChildren().add(1, label);
 
-			if(action instanceof AutoFeedbackColor autoFeedbackColor)
+			if(action instanceof AutoFeedbackColor autoFeedbackColor && autoFeedbackColor.supportAutoFeedback())
 			{
 				autoColorModeCheckBox.setSelected(autoFeedbackColor.isAutoColorMode());
 				feedbackValueContainer.getChildren().add(2, autoColorModeCheckBox);
@@ -138,7 +140,7 @@ public abstract class ActionSettingsViewController extends NVC
 			viewController.applySettings(feedbackValue);
 		}
 
-		if(action instanceof AutoFeedbackColor autoFeedbackColor)
+		if(action instanceof AutoFeedbackColor autoFeedbackColor && autoFeedbackColor.supportAutoFeedback())
 		{
 			autoFeedbackColor.setAutoColorMode(autoColorModeCheckBox.isSelected());
 		}
