@@ -13,7 +13,6 @@ import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.event.UpdateMessageEventHandler;
 import de.tobias.playwall.client.view.style.color.ModernColor;
 import de.tobias.playwall.common.api.project.update.ProjectPageShowCommand;
-import javafx.scene.paint.Color;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -93,7 +92,7 @@ public class PageActionHandler implements ActionHandler, AutoFeedbackColorProvid
 	}
 
 	@Override
-	public Color getActiveColor(Action action)
+	public ModernColor getActiveColor(Action action)
 	{
 		if((!(action instanceof PageAction pageAction)))
 		{
@@ -107,11 +106,11 @@ public class PageActionHandler implements ActionHandler, AutoFeedbackColorProvid
 			{
 				if(Objects.equals(clientProjectController.getCurrentPage().getPosition(), pageAction.getPageNumber()))
 				{
-					return ModernColor.RED3.getColor();
+					return ModernColor.RED3;
 				}
 				else
 				{
-					return page.getSettings().getColor().getColor();
+					return page.getSettings().getColor();
 				}
 			}
 		}

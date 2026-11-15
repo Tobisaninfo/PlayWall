@@ -24,7 +24,7 @@ class LPFeedbackValueViewController extends FeedbackValueSettingsViewController
 	@Override
 	public FeedbackValue createNewFeedback()
 	{
-		return new LPFeedbackValue(LPColor.WHITE.getMidiValue());
+		return new LPFeedbackValue(LPColor.WHITE_3.getMidiValue());
 	}
 
 	@Override
@@ -45,7 +45,7 @@ class LPFeedbackValueViewController extends FeedbackValueSettingsViewController
 
 		final LPColor color = LPColor.fromMidiValue(lpFeedbackValue.getValue());
 
-		colorPicker = new ColorPicker<>(color, LPColor.values(), colorButton::updateColor);
+		colorPicker = new ColorPicker<>(color, LPColor.getPickableColors(), colorButton::updateColor);
 		colorButton.updateColor(color);
 	}
 

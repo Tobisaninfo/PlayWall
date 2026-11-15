@@ -1,9 +1,9 @@
 package de.tobias.playwall.client.domain.mapping.action;
 
 import de.thecodelabs.midi.mapping.action.Action;
-import javafx.scene.paint.Color;
+import de.tobias.playwall.client.view.style.color.ModernColor;
 
 public interface AutoFeedbackColorProvider
 {
-	Color getActiveColor(Action action);
+	ModernColor getActiveColor(Action action);
 }

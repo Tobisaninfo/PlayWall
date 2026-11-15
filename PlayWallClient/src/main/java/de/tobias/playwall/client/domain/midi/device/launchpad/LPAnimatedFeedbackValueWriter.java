@@ -11,7 +11,7 @@ import de.thecodelabs.midi.midi.message.MidiMessageType;
 import de.tobias.playwall.client.domain.mapping.action.AutoFeedbackColor;
 import de.tobias.playwall.client.domain.mapping.action.AutoFeedbackColorProvider;
 import de.tobias.playwall.client.domain.midi.feedback.DefaultFeedbackState;
-import javafx.scene.paint.Color;
+import de.tobias.playwall.client.view.style.color.ModernColor;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -34,10 +34,10 @@ public class LPAnimatedFeedbackValueWriter implements FeedbackValueWriter<MidiIn
 				final ActionHandler actionHandler = actionHandlerResolver.resolve(action);
 				if(actionHandler instanceof AutoFeedbackColorProvider colorProvider)
 				{
-					final Color color = colorProvider.getActiveColor(action);
+					final ModernColor color = colorProvider.getActiveColor(action);
 					if(color != null)
 					{
-						feedbackValue = LPColor.findClosest(color).getMidiValue();
+						feedbackValue = LPColor.fromModernColor(color).getMidiValue();
 					}
 				}
 			}

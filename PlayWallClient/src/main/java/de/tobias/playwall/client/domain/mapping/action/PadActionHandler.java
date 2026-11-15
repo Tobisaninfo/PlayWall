@@ -15,7 +15,7 @@ import de.tobias.playwall.client.domain.page.Page;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.net.FluentClient;
 import de.tobias.playwall.client.net.PlayWallApiException;
-import javafx.scene.paint.Color;
+import de.tobias.playwall.client.view.style.color.ModernColor;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -196,7 +196,7 @@ public class PadActionHandler implements ActionHandler, AutoFeedbackColorProvide
 	}
 
 	@Override
-	public Color getActiveColor(Action action)
+	public ModernColor getActiveColor(Action action)
 	{
 		if(!(action instanceof PadAction padAction))
 		{
@@ -210,11 +210,11 @@ public class PadActionHandler implements ActionHandler, AutoFeedbackColorProvide
 
 		if(padController.getStatus().isAnyPlayingState())
 		{
-			return padController.getEffectivePlayColor().getColor();
+			return padController.getEffectivePlayColor();
 		}
 		else
 		{
-			return padController.getEffectiveDefaultColor().getColor();
+			return padController.getEffectiveDefaultColor();
 		}
 	}
 }
