@@ -10,7 +10,7 @@ class MigrationConfiguration
 	@Bean
 	public MigrationRegistry projectMigrationRegistry()
 	{
-		return MigrationRegistry.builder(3, "/metadata/VERSION")
+		return MigrationRegistry.builder(4, "/metadata/VERSION")
 				.migrateTo(2,
 						JsonMigrationStepAdd.of("/metadata/isSoloMode", false),
 						JsonMigrationStepForEach.of("/pages",
@@ -19,6 +19,11 @@ class MigrationConfiguration
 				.migrateTo(3,
 						JsonMigrationStepForEachValue.of("/metadata/mappings",
 								JsonMigrationStepAddToTypedObject.of("/action", "/type", "stopAll", "/shouldFadeOut", true)))
+				.migrateTo(4,
+						JsonMigrationStepForEachValue.of("/metadata/mappings",
+								JsonMigrationStepAddToTypedObject.of("/action", "/type", "pad", "/autoColorMode", true)),
+						JsonMigrationStepForEachValue.of("/metadata/mappings",
+								JsonMigrationStepAddToTypedObject.of("/action", "/type", "page", "/autoColorMode", true)))
 				.build();
 	}
 
