@@ -8,9 +8,12 @@ import de.thecodelabs.midi.mapping.feedback.FeedbackState;
 import de.tobias.playwall.client.appcontext.InjectConstructor;
 import de.tobias.playwall.client.appcontext.Service;
 import de.tobias.playwall.client.domain.midi.feedback.DefaultFeedbackState;
+import de.tobias.playwall.client.domain.page.Page;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.event.UpdateMessageEventHandler;
+import de.tobias.playwall.client.view.style.color.ModernColor;
 import de.tobias.playwall.common.api.project.update.ProjectPageShowCommand;
+import javafx.scene.paint.Color;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -19,7 +22,7 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@InjectConstructor}, access = AccessLevel.PACKAGE)
-public class PageActionHandler implements ActionHandler
+public class PageActionHandler implements ActionHandler, FeedbackColorProvider
 {
 	private final ClientProjectController clientProjectController;
 	private final UpdateMessageEventHandler updateMessageEventHandler;
@@ -87,5 +90,32 @@ public class PageActionHandler implements ActionHandler
 				yield DefaultFeedbackState.NORMAL;
 			}
 		};
+	}
+
+	@Override
+	public Color getActiveColor(Action action)
+	{
+		if((!(action instanceof PageAction pageAction)))
+		{
+			return null;
+		}
+
+		if(pageAction.getPageActionMode() == PageAction.PageActionMode.JUMP)
+		{
+			final Page page = clientProjectController.getProject().getPage(pageAction.getPageNumber());
+			if(page != null)
+			{
+				if(Objects.equals(clientProjectController.getCurrentPage().getPosition(), pageAction.getPageNumber()))
+				{
+					return ModernColor.RED3.getColor();
+				}
+				else
+				{
+					return page.getSettings().getColor().getColor();
+				}
+			}
+		}
+
+		return null;
 	}
 }
