@@ -8,6 +8,7 @@ import de.thecodelabs.midi.mapping.input.MidiInputKey;
 import de.thecodelabs.midi.midi.Midi;
 import de.thecodelabs.midi.midi.message.MidiMessage;
 import de.thecodelabs.midi.midi.message.MidiMessageType;
+import de.tobias.playwall.client.domain.mapping.action.AutoFeedbackColor;
 import de.tobias.playwall.client.domain.mapping.action.AutoFeedbackColorProvider;
 import de.tobias.playwall.client.domain.midi.feedback.DefaultFeedbackState;
 import javafx.scene.paint.Color;
@@ -28,13 +29,16 @@ public class LPAnimatedFeedbackValueWriter implements FeedbackValueWriter<MidiIn
 
 			int feedbackValue = activeFeedbackValue.getValue();
 
-			final ActionHandler actionHandler = actionHandlerResolver.resolve(action);
-			if(actionHandler instanceof AutoFeedbackColorProvider colorProvider)
+			if((action instanceof AutoFeedbackColor autoFeedbackColor) && autoFeedbackColor.isAutoColorMode())
 			{
-				final Color color = colorProvider.getActiveColor(action);
-				if(color != null)
+				final ActionHandler actionHandler = actionHandlerResolver.resolve(action);
+				if(actionHandler instanceof AutoFeedbackColorProvider colorProvider)
 				{
-					feedbackValue = LPColor.findClosest(color).getMidiValue();
+					final Color color = colorProvider.getActiveColor(action);
+					if(color != null)
+					{
+						feedbackValue = LPColor.findClosest(color).getMidiValue();
+					}
 				}
 			}
 			return (byte) feedbackValue;
