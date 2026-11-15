@@ -15,6 +15,7 @@ import de.tobias.playwall.client.domain.page.Page;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.net.FluentClient;
 import de.tobias.playwall.client.net.PlayWallApiException;
+import javafx.scene.paint.Color;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
@@ -22,7 +23,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@InjectConstructor}, access = AccessLevel.PACKAGE)
-public class PadActionHandler implements ActionHandler
+public class PadActionHandler implements ActionHandler, FeedbackColorProvider
 {
 	private final ClientProjectController clientProjectController;
 	private final FluentClient client;
@@ -45,18 +46,7 @@ public class PadActionHandler implements ActionHandler
 			return;
 		}
 
-		final UUID pageId = padAction.getPageId();
-
-		final Page page;
-		if(pageId == PadAction.ACTIVE_PAGE_ID)
-		{
-			page = clientProjectController.getCurrentPage();
-		}
-		else
-		{
-			page = clientProjectController.getProject().getPage(pageId);
-		}
-
+		final Page page = getEffectedPage(padAction);
 		if(page == null)
 		{
 			return;
@@ -82,6 +72,22 @@ public class PadActionHandler implements ActionHandler
 		{
 			throw new RuntimeException(e);
 		}
+	}
+
+	private Page getEffectedPage(PadAction padAction)
+	{
+		final UUID pageId = padAction.getPageId();
+
+		final Page page;
+		if(pageId == PadAction.ACTIVE_PAGE_ID)
+		{
+			page = clientProjectController.getCurrentPage();
+		}
+		else
+		{
+			page = clientProjectController.getProject().getPage(pageId);
+		}
+		return page;
 	}
 
 	private ClientPadController findPadController(PadAction padAction, Page page)
@@ -162,17 +168,7 @@ public class PadActionHandler implements ActionHandler
 			return null;
 		}
 
-		final UUID pageId = padAction.getPageId();
-
-		final Page page;
-		if(pageId == PadAction.ACTIVE_PAGE_ID)
-		{
-			page = clientProjectController.getCurrentPage();
-		}
-		else
-		{
-			page = clientProjectController.getProject().getPage(pageId);
-		}
+		final Page page = getEffectedPage(padAction);
 
 		if(page == null)
 		{
@@ -197,5 +193,28 @@ public class PadActionHandler implements ActionHandler
 			}
 		}
 		return DefaultFeedbackState.NORMAL;
+	}
+
+	@Override
+	public Color getActiveColor(Action action)
+	{
+		if(!(action instanceof PadAction padAction))
+		{
+			return null;
+		}
+		final ClientPadController padController = findPadController(padAction, getEffectedPage(padAction));
+		if(padController == null)
+		{
+			return null;
+		}
+
+		if(padController.getStatus().isAnyPlayingState())
+		{
+			return padController.getEffectivePlayColor().getColor();
+		}
+		else
+		{
+			return padController.getEffectiveDefaultColor().getColor();
+		}
 	}
 }

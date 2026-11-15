@@ -1,23 +1,43 @@
 package de.tobias.playwall.client.domain.midi.device.launchpad;
 
+import de.thecodelabs.midi.mapping.action.Action;
+import de.thecodelabs.midi.mapping.action.ActionHandler;
+import de.thecodelabs.midi.mapping.action.ActionHandlerResolver;
 import de.thecodelabs.midi.mapping.feedback.FeedbackValueWriter;
 import de.thecodelabs.midi.mapping.input.MidiInputKey;
 import de.thecodelabs.midi.midi.Midi;
 import de.thecodelabs.midi.midi.message.MidiMessage;
 import de.thecodelabs.midi.midi.message.MidiMessageType;
+import de.tobias.playwall.client.domain.mapping.action.FeedbackColorProvider;
+import javafx.scene.paint.Color;
+import lombok.RequiredArgsConstructor;
 
-public class LPFeedbackValueWriter implements FeedbackValueWriter<MidiInputKey, LPFeedbackValue>
+@RequiredArgsConstructor
+public class LPFeedbackValueWriter implements FeedbackValueWriter<MidiInputKey, LPFeedbackValue, Byte>
 {
 	private final Midi midi;
+	private final ActionHandlerResolver actionHandlerResolver;
 
-	public LPFeedbackValueWriter(Midi midi)
+	@Override
+	public Byte computeFeedback(MidiInputKey midiInputKey, Action action, LPFeedbackValue value)
 	{
-		this.midi = midi;
+		int feedbackValue = value.getValue();
+
+		final ActionHandler actionHandler = actionHandlerResolver.resolve(action);
+		if(actionHandler instanceof FeedbackColorProvider colorProvider)
+		{
+			final Color color = colorProvider.getActiveColor(action);
+			if(color != null)
+			{
+				feedbackValue = LPColor.findClosest(color).getMidiValue();
+			}
+		}
+		return (byte) feedbackValue;
 	}
 
 	@Override
-	public void write(MidiInputKey key, LPFeedbackValue value)
+	public void writeFeedback(MidiInputKey key, Byte feedbackValue)
 	{
-		midi.getDevice().sendMidiMessage(new MidiMessage(MidiMessageType.NOTE_ON, (byte) LPMKBase.FEEDBACK_LIGHT, key.value(), (byte) value.getValue()));
+		midi.getDevice().sendMidiMessage(new MidiMessage(MidiMessageType.NOTE_ON, (byte) LPMKBase.FEEDBACK_LIGHT, key.value(), feedbackValue));
 	}
 }

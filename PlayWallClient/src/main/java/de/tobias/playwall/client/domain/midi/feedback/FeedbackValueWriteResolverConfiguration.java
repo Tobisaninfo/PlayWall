@@ -1,5 +1,6 @@
 package de.tobias.playwall.client.domain.midi.feedback;
 
+import de.thecodelabs.midi.mapping.action.ActionHandlerResolver;
 import de.thecodelabs.midi.mapping.feedback.DefaultFeedbackValueWriterResolver;
 import de.thecodelabs.midi.mapping.feedback.FeedbackValueWriterResolver;
 import de.thecodelabs.midi.mapping.input.MidiInputKey;
@@ -20,13 +21,14 @@ import lombok.RequiredArgsConstructor;
 class FeedbackValueWriteResolverConfiguration
 {
 	private final Midi midi;
+	private final ActionHandlerResolver actionHandlerResolver;
 
 	@Bean
 	FeedbackValueWriterResolver feedbackValueWriterResolver()
 	{
 		return new DefaultFeedbackValueWriterResolver()
 				.registerFeedbackClear(MidiInputKey.class, new CustomMidiDeviceClearWriter(midi))
-				.registerFeedbackValue(MidiInputKey.class, LPFeedbackValue.class, new LPFeedbackValueWriter(midi))
-				.registerFeedbackValue(MidiInputKey.class, LPAnimatedFeedbackValue.class, new LPAnimatedFeedbackValueWriter(midi));
+				.registerFeedbackValue(MidiInputKey.class, LPFeedbackValue.class, new LPFeedbackValueWriter(midi, actionHandlerResolver))
+				.registerFeedbackValue(MidiInputKey.class, LPAnimatedFeedbackValue.class, new LPAnimatedFeedbackValueWriter(midi, actionHandlerResolver));
 	}
 }

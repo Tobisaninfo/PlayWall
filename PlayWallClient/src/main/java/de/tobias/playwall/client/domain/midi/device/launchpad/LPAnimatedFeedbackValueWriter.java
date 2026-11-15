@@ -1,28 +1,53 @@
 package de.tobias.playwall.client.domain.midi.device.launchpad;
 
+import de.thecodelabs.midi.mapping.action.Action;
+import de.thecodelabs.midi.mapping.action.ActionHandler;
+import de.thecodelabs.midi.mapping.action.ActionHandlerResolver;
 import de.thecodelabs.midi.mapping.feedback.FeedbackValueWriter;
 import de.thecodelabs.midi.mapping.input.MidiInputKey;
 import de.thecodelabs.midi.midi.Midi;
 import de.thecodelabs.midi.midi.message.MidiMessage;
 import de.thecodelabs.midi.midi.message.MidiMessageType;
+import de.tobias.playwall.client.domain.mapping.action.FeedbackColorProvider;
 import de.tobias.playwall.client.domain.midi.feedback.DefaultFeedbackState;
+import javafx.scene.paint.Color;
+import lombok.RequiredArgsConstructor;
 
-public class LPAnimatedFeedbackValueWriter implements FeedbackValueWriter<MidiInputKey, LPAnimatedFeedbackValue>
+@RequiredArgsConstructor
+public class LPAnimatedFeedbackValueWriter implements FeedbackValueWriter<MidiInputKey, LPAnimatedFeedbackValue, Byte>
 {
 	private final Midi midi;
-
-	public LPAnimatedFeedbackValueWriter(Midi midi)
-	{
-		this.midi = midi;
-	}
+	private final ActionHandlerResolver actionHandlerResolver;
 
 	@Override
-	public void write(MidiInputKey key, LPAnimatedFeedbackValue value)
+	public Byte computeFeedback(MidiInputKey key, Action action, LPAnimatedFeedbackValue value)
 	{
 		if(value.isFlashing())
 		{
 			final LPFeedbackValue activeFeedbackValue = (LPFeedbackValue) key.getFeedbackValueForState(DefaultFeedbackState.ACTIVE);
-			midi.getDevice().sendMidiMessage(new MidiMessage(MidiMessageType.NOTE_ON, (byte) LPMKBase.FEEDBACK_PULSE, key.value(), (byte) activeFeedbackValue.getValue()));
+
+			int feedbackValue = activeFeedbackValue.getValue();
+
+			final ActionHandler actionHandler = actionHandlerResolver.resolve(action);
+			if(actionHandler instanceof FeedbackColorProvider colorProvider)
+			{
+				final Color color = colorProvider.getActiveColor(action);
+				if(color != null)
+				{
+					feedbackValue = LPColor.findClosest(color).getMidiValue();
+				}
+			}
+			return (byte) feedbackValue;
+		}
+		return null;
+	}
+
+	@Override
+	public void writeFeedback(MidiInputKey key, Byte value)
+	{
+		if(value != null)
+		{
+			midi.getDevice().sendMidiMessage(new MidiMessage(MidiMessageType.NOTE_ON, (byte) LPMKBase.FEEDBACK_PULSE, key.value(), value));
 		}
 	}
 }

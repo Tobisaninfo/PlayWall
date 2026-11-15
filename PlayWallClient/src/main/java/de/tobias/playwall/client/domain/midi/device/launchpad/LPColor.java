@@ -40,4 +40,35 @@ public enum LPColor implements Paintable
 		}
 		throw new IllegalArgumentException("No LPColor found for " + midiValue);
 	}
+
+	/**
+	 * Returns the LPColor whose RGB value has the smallest distance to the given color.
+	 */
+	public static LPColor findClosest(Color target)
+	{
+		LPColor closest = null;
+		double minDistance = Double.MAX_VALUE;
+
+		for(LPColor lpColor : LPColor.values())
+		{
+			double distance = distanceSquared(lpColor.getColor(), target);
+			if(distance < minDistance)
+			{
+				minDistance = distance;
+				closest = lpColor;
+			}
+		}
+		return closest;
+	}
+
+	// Weighted RGB distance ("redmean"), which approximates perceived color difference better than plain euclidean distance
+	private static double distanceSquared(Color a, Color b)
+	{
+		double rMean = (a.getRed() + b.getRed()) / 2.0;
+		double dr = a.getRed() - b.getRed();
+		double dg = a.getGreen() - b.getGreen();
+		double db = a.getBlue() - b.getBlue();
+
+		return (2 + rMean) * dr * dr + 4 * dg * dg + (2 + (1 - rMean)) * db * db;
+	}
 }
