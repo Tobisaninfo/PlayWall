@@ -17,13 +17,11 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.layout.GridPane;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-@Slf4j
 @ViewController(path = "de/tobias/playwall/client/view/settings/project/mapping", view = "PadActionSettingsView", applyToStage = false)
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE, onConstructor_ = @InjectConstructor)
 class PadActionSettingsViewController extends ActionSettingsViewController
@@ -57,7 +55,7 @@ class PadActionSettingsViewController extends ActionSettingsViewController
 	@Override
 	public Action createNewAction()
 	{
-		return new PadAction(PadAction.PadActionMode.PLAY_STOP, null, 0);
+		return new PadAction(PadAction.PadActionMode.PLAY_STOP, null, 0, true);
 	}
 
 	@Override

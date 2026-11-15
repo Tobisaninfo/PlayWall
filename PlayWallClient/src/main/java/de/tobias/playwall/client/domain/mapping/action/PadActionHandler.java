@@ -23,7 +23,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@InjectConstructor}, access = AccessLevel.PACKAGE)
-public class PadActionHandler implements ActionHandler, FeedbackColorProvider
+public class PadActionHandler implements ActionHandler, AutoFeedbackColorProvider
 {
 	private final ClientProjectController clientProjectController;
 	private final FluentClient client;

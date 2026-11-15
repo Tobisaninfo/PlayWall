@@ -390,8 +390,8 @@ class ProjectSettingsMappingViewControllerTest extends AbstractViewControllerTes
 	void testPadActionSettings(FxRobot robot)
 	{
 		final ProjectMetadata projectMetadata = createProjectMetadata();
-		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), new PadAction(PadAction.PadActionMode.PLAY_HOLD, null, 1));
-		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.B, "A"), new PadAction(PadAction.PadActionMode.PLAY_HOLD, null, 1));
+		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), new PadAction(PadAction.PadActionMode.PLAY_HOLD, null, 1, true));
+		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.B, "A"), new PadAction(PadAction.PadActionMode.PLAY_HOLD, null, 1, true));
 		openSettingsTab(projectMetadata);
 
 		assertThat(cellLabels(getMappingListCells()[0])).containsExactly("Tastatur: A", "Kachel: 2 - Aktive Seite");
@@ -432,7 +432,7 @@ class ProjectSettingsMappingViewControllerTest extends AbstractViewControllerTes
 	void testPadActionSettingsDeletingPage(FxRobot robot)
 	{
 		final ProjectMetadata projectMetadata = createProjectMetadata();
-		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), new PadAction(PadAction.PadActionMode.PLAY_HOLD, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 1));
+		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), new PadAction(PadAction.PadActionMode.PLAY_HOLD, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 1, true));
 		openSettingsTab(projectMetadata);
 
 		// Assert list
@@ -458,8 +458,8 @@ class ProjectSettingsMappingViewControllerTest extends AbstractViewControllerTes
 	void testPageActionSettings(FxRobot robot)
 	{
 		final ProjectMetadata projectMetadata = createProjectMetadata();
-		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), new PageAction(PageAction.PageActionMode.NEXT, 0));
-		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.B, "B"), new PageAction(PageAction.PageActionMode.PREVIOUS, 0));
+		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), new PageAction(PageAction.PageActionMode.NEXT, 0, true));
+		projectMetadata.getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.B, "B"), new PageAction(PageAction.PageActionMode.PREVIOUS, 0, true));
 		openSettingsTab(projectMetadata);
 
 		assertThat(cellLabels(getMappingListCells()[0])).containsExactly("Tastatur: A", "Nächste Seite");

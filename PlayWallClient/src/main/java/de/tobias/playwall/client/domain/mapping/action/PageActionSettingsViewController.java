@@ -35,7 +35,7 @@ class PageActionSettingsViewController extends ActionSettingsViewController
 	@Override
 	public Action createNewAction()
 	{
-		return new PageAction(PageAction.PageActionMode.PREVIOUS, null);
+		return new PageAction(PageAction.PageActionMode.PREVIOUS, null, true);
 	}
 
 	@Override

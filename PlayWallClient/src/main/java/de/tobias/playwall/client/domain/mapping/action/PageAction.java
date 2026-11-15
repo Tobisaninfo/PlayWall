@@ -16,7 +16,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PageAction implements Action
+public class PageAction implements Action, AutoFeedbackColor
 {
 	public enum PageActionMode
 	{
@@ -25,11 +25,12 @@ public class PageAction implements Action
 
 	private PageActionMode pageActionMode;
 	private Integer pageNumber;
+	private boolean autoColorMode;
 
 	@Override
 	public Action copy()
 	{
-		return new PageAction(pageActionMode, pageNumber);
+		return new PageAction(pageActionMode, pageNumber, autoColorMode);
 	}
 
 	@Override

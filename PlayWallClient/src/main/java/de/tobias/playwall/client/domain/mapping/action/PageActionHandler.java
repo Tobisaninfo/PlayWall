@@ -22,7 +22,7 @@ import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@InjectConstructor}, access = AccessLevel.PACKAGE)
-public class PageActionHandler implements ActionHandler, FeedbackColorProvider
+public class PageActionHandler implements ActionHandler, AutoFeedbackColorProvider
 {
 	private final ClientProjectController clientProjectController;
 	private final UpdateMessageEventHandler updateMessageEventHandler;

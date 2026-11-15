@@ -19,7 +19,7 @@ class PadActionPositionRemapperTest
 
 	private PadAction addPadAction(Mapping mapping, KeyCode keyCode, Integer position)
 	{
-		final PadAction padAction = new PadAction(PadAction.PadActionMode.PLAY_STOP, UUID.randomUUID(), position);
+		final PadAction padAction = new PadAction(PadAction.PadActionMode.PLAY_STOP, UUID.randomUUID(), position, true);
 		mapping.addInputKeyWithAction(new KeyboardInputKey(keyCode, keyCode.getName()), padAction);
 		return padAction;
 	}

@@ -265,9 +265,10 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 
 		if(selectedKey == activeSettingsKey)
 		{
+			final Action action = activeMapping.getAction(selectedKey);
 			final ActionTab actionTab = (ActionTab) actionTabs.getSelectionModel().getSelectedItem().getUserData();
-			actionTab.actionSettingsViewController.applySettings(activeMapping.getAction(selectedKey));
-			actionTab.actionSettingsViewController.applySettingsForFeedbackValues(selectedKey, actionTab.feedbackStates);
+			actionTab.actionSettingsViewController.applySettings(action);
+			actionTab.actionSettingsViewController.applySettingsForFeedbackValues(selectedKey, action, actionTab.feedbackStates);
 		}
 
 		param.getProjectMetadata().setMidiDevice(Optional.ofNullable(midiDeviceComboBox.getSelectionModel().getSelectedItem())
@@ -413,7 +414,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		final Action newAction = actionTab.actionSettingsViewController.createNewAction();
 		mapping.addInputKeyWithAction(selectedKey, newAction);
 		actionTab.actionSettingsViewController.initSettings(newAction);
-		actionTab.actionSettingsViewController.createFeedbackValueViews(selectedKey, actionTab.feedbackStates, midiCoordinator);
+		actionTab.actionSettingsViewController.createFeedbackValueViews(selectedKey, newAction, actionTab.feedbackStates, midiCoordinator);
 		activeSettingsKey = selectedKey;
 		rebuildInputListView();
 	}
@@ -429,9 +430,10 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		// Save old action
 		if(oldValue != null && oldValue == activeSettingsKey)
 		{
+			final Action action = mapping.getAction(oldValue);
 			final ActionTab oldActionTab = (ActionTab) actionTabs.getSelectionModel().getSelectedItem().getUserData();
-			oldActionTab.actionSettingsViewController.applySettings(mapping.getAction(oldValue));
-			oldActionTab.actionSettingsViewController.applySettingsForFeedbackValues(oldValue, oldActionTab.feedbackStates);
+			oldActionTab.actionSettingsViewController.applySettings(action);
+			oldActionTab.actionSettingsViewController.applySettingsForFeedbackValues(oldValue, action, oldActionTab.feedbackStates);
 		}
 
 		stopHighlightingOfSelectedKey(mapping);
@@ -453,7 +455,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 					updatingActionTabs = false;
 				}
 				newActionTab.actionSettingsViewController.initSettings(action);
-				newActionTab.actionSettingsViewController.createFeedbackValueViews(newValue, newActionTab.feedbackStates, midiCoordinator);
+				newActionTab.actionSettingsViewController.createFeedbackValueViews(newValue, action, newActionTab.feedbackStates, midiCoordinator);
 				activeSettingsKey = newValue;
 			}
 			else
@@ -461,8 +463,10 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 				// Create a new action if none exists by using the current selected tab
 				final ActionTab actionTab = (ActionTab) actionTabs.getSelectionModel().getSelectedItem().getUserData();
 				mapping.addInputKeyWithAction(newValue, actionTab.actionSettingsViewController.createNewAction());
-				actionTab.actionSettingsViewController.initSettings(mapping.getAction(newValue));
-				actionTab.actionSettingsViewController.createFeedbackValueViews(newValue, actionTab.feedbackStates, midiCoordinator);
+
+				final Action newAction = mapping.getAction(newValue);
+				actionTab.actionSettingsViewController.initSettings(newAction);
+				actionTab.actionSettingsViewController.createFeedbackValueViews(newValue, newAction, actionTab.feedbackStates, midiCoordinator);
 				activeSettingsKey = newValue;
 			}
 

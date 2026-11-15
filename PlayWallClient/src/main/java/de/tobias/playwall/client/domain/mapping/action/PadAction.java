@@ -25,7 +25,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class PadAction implements Action, ActionStringify, ActionValidation
+public class PadAction implements Action, ActionStringify, ActionValidation, AutoFeedbackColor
 {
 	public static final UUID ACTIVE_PAGE_ID = null;
 
@@ -43,10 +43,12 @@ public class PadAction implements Action, ActionStringify, ActionValidation
 
 	private Integer position;
 
+	private boolean autoColorMode;
+
 	@Override
 	public Action copy()
 	{
-		return new PadAction(padActionMode, pageId, position);
+		return new PadAction(padActionMode, pageId, position, autoColorMode);
 	}
 
 	@Override

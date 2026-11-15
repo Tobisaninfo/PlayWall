@@ -68,7 +68,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PageAction(PageAction.PageActionMode.PREVIOUS, null)
+				new PageAction(PageAction.PageActionMode.PREVIOUS, null, true)
 		);
 
 		robot.press(KeyCode.A);
@@ -86,7 +86,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PageAction(PageAction.PageActionMode.PREVIOUS, null)
+				new PageAction(PageAction.PageActionMode.PREVIOUS, null, true)
 		);
 		projectController.setCurrentPageIndex(1);
 
@@ -107,7 +107,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PageAction(PageAction.PageActionMode.NEXT, null)
+				new PageAction(PageAction.PageActionMode.NEXT, null, true)
 		);
 
 		robot.press(KeyCode.A);
@@ -125,7 +125,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PageAction(PageAction.PageActionMode.NEXT, null)
+				new PageAction(PageAction.PageActionMode.NEXT, null, true)
 		);
 		projectController.setCurrentPageIndex(1);
 
@@ -147,11 +147,11 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PageAction(PageAction.PageActionMode.JUMP, 0)
+				new PageAction(PageAction.PageActionMode.JUMP, 0, true)
 		);
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.B, "B"),
-				new PageAction(PageAction.PageActionMode.JUMP, 1)
+				new PageAction(PageAction.PageActionMode.JUMP, 1, true)
 		);
 		projectController.setCurrentPageIndex(1);
 
@@ -175,7 +175,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 	{
 		showMainView();
 
-		final PageAction action = new PageAction(PageAction.PageActionMode.NEXT, null);
+		final PageAction action = new PageAction(PageAction.PageActionMode.NEXT, null, true);
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), action);
 
 		assertThat(actionHandler.getCurrentState(action)).isEqualTo(DefaultFeedbackState.NORMAL);
@@ -186,7 +186,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 	{
 		showMainView();
 
-		final PageAction action = new PageAction(PageAction.PageActionMode.PREVIOUS, null);
+		final PageAction action = new PageAction(PageAction.PageActionMode.PREVIOUS, null, true);
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), action);
 
 		assertThat(actionHandler.getCurrentState(action)).isEqualTo(DefaultFeedbackState.NORMAL);
@@ -197,7 +197,7 @@ class PageActionHandlerTest extends AbstractViewControllerTest
 	{
 		showMainView();
 
-		final PageAction action = new PageAction(PageAction.PageActionMode.JUMP, 1);
+		final PageAction action = new PageAction(PageAction.PageActionMode.JUMP, 1, true);
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), action);
 
 		assertThat(actionHandler.getCurrentState(action)).isEqualTo(DefaultFeedbackState.NORMAL);

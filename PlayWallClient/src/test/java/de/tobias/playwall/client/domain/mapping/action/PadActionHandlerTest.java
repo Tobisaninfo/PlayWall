@@ -73,7 +73,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PadAction(PadAction.PadActionMode.PLAY_STOP, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0)
+				new PadAction(PadAction.PadActionMode.PLAY_STOP, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0, true)
 		);
 
 		// Play
@@ -105,7 +105,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PadAction(PadAction.PadActionMode.PLAY_STOP, null, 0)
+				new PadAction(PadAction.PadActionMode.PLAY_STOP, null, 0, true)
 		);
 		projectController.setCurrentPageIndex(1);
 
@@ -142,7 +142,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PadAction(PadAction.PadActionMode.PLAY_PAUSE, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0)
+				new PadAction(PadAction.PadActionMode.PLAY_PAUSE, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0, true)
 		);
 
 		// Play
@@ -176,7 +176,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PadAction(PadAction.PadActionMode.PLAY_PLAY, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0)
+				new PadAction(PadAction.PadActionMode.PLAY_PLAY, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0, true)
 		);
 
 		// Play
@@ -213,7 +213,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 		showMainView();
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(
 				new KeyboardInputKey(KeyCode.A, "A"),
-				new PadAction(PadAction.PadActionMode.PLAY_HOLD, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0)
+				new PadAction(PadAction.PadActionMode.PLAY_HOLD, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0, true)
 		);
 
 		// Play
@@ -235,7 +235,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 	{
 		showMainView();
 
-		final PadAction action = new PadAction(PadAction.PadActionMode.PLAY_STOP, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0);
+		final PadAction action = new PadAction(PadAction.PadActionMode.PLAY_STOP, UUID.fromString("1e76b8b3-2d58-4533-aa57-e2b66360e9ea"), 0, true);
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), action);
 
 		assertThat(actionHandler.getCurrentState(action)).isNull();
@@ -255,7 +255,7 @@ class PadActionHandlerTest extends AbstractViewControllerTest
 	{
 		showMainView();
 
-		final PadAction action = new PadAction(PadAction.PadActionMode.PLAY_STOP, null, 0);
+		final PadAction action = new PadAction(PadAction.PadActionMode.PLAY_STOP, null, 0, true);
 		project.getMetadata().getActiveMapping().addInputKeyWithAction(new KeyboardInputKey(KeyCode.A, "A"), action);
 
 		projectController.getPadController(PAD_0_0).setStatus(PadStatus.READY);

@@ -12,6 +12,7 @@ import de.tobias.playwall.client.domain.midi.device.CustomMidiDevice;
 import de.tobias.playwall.client.domain.midi.feedback.FeedbackValueDescription;
 import de.tobias.playwall.client.domain.midi.feedback.FeedbackValueSettingsViewController;
 import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.layout.VBox;
@@ -27,6 +28,8 @@ public abstract class ActionSettingsViewController extends NVC
 {
 	@FXML
 	private VBox feedbackValueContainer;
+
+	private final CheckBox autoColorModeCheckBox = new CheckBox("Farbe automatisch aus dem Projekt bestimmen");
 
 	private List<FeedbackValueSettingsViewController> feedbackValueSettingsViewControllers;
 
@@ -51,7 +54,7 @@ public abstract class ActionSettingsViewController extends NVC
 	 */
 	public abstract void applySettings(Action action);
 
-	public void createFeedbackValueViews(InputKey key, List<? extends FeedbackState> feedbackStates, MidiCoordinator midiCoordinator)
+	public void createFeedbackValueViews(InputKey key, Action action, List<? extends FeedbackState> feedbackStates, MidiCoordinator midiCoordinator)
 	{
 		feedbackValueContainer.getChildren().clear();
 		feedbackValueSettingsViewControllers = new LinkedList<>();
@@ -83,14 +86,16 @@ public abstract class ActionSettingsViewController extends NVC
 			});
 			viewController.initSettings(feedbackState, feedbackValue);
 
+			viewController.getParent().disableProperty().bind(autoColorModeCheckBox.selectedProperty());
+
 			feedbackValueContainer.getChildren().add(viewController.getParent());
 			feedbackValueSettingsViewControllers.add(viewController);
 		}
 
-		createHeaderNodes(customMidiDevice);
+		createHeaderNodes(customMidiDevice, action);
 	}
 
-	private void createHeaderNodes(CustomMidiDevice customMidiDevice)
+	private void createHeaderNodes(CustomMidiDevice customMidiDevice, Action action)
 	{
 		if(!feedbackValueContainer.getChildren().isEmpty())
 		{
@@ -99,6 +104,12 @@ public abstract class ActionSettingsViewController extends NVC
 			final Label label = new Label(customMidiDevice.getName());
 			label.getStyleClass().add("sub-headline");
 			feedbackValueContainer.getChildren().add(1, label);
+
+			if(action instanceof AutoFeedbackColor autoFeedbackColor)
+			{
+				autoColorModeCheckBox.setSelected(autoFeedbackColor.isAutoColorMode());
+				feedbackValueContainer.getChildren().add(2, autoColorModeCheckBox);
+			}
 		}
 	}
 
@@ -108,7 +119,7 @@ public abstract class ActionSettingsViewController extends NVC
 		return AppContextHolder.getInstance().get(description.settingsViewController());
 	}
 
-	public void applySettingsForFeedbackValues(InputKey key, List<? extends FeedbackState> feedbackStates)
+	public void applySettingsForFeedbackValues(InputKey key, Action action, List<? extends FeedbackState> feedbackStates)
 	{
 		if(feedbackValueSettingsViewControllers == null)
 		{
@@ -125,6 +136,11 @@ public abstract class ActionSettingsViewController extends NVC
 			final FeedbackValueSettingsViewController viewController = feedbackValueSettingsViewControllers.get(i);
 			final FeedbackValue feedbackValue = Optional.ofNullable(feedbackProvider.getFeedbackValueForState(feedbackState)).orElseThrow();
 			viewController.applySettings(feedbackValue);
+		}
+
+		if(action instanceof AutoFeedbackColor autoFeedbackColor)
+		{
+			autoFeedbackColor.setAutoColorMode(autoColorModeCheckBox.isSelected());
 		}
 	}
 }
