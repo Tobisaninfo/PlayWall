@@ -28,6 +28,23 @@
     }
 }
 
+.pad-search-bar {
+    -fx-background-color: variables.$background-color;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: variables.$seperator-color-menu;
+    -fx-padding: 8px 12px;
+
+    .text-field {
+        -fx-max-width: infinity;
+    }
+
+    .pad-search-result-label {
+        -fx-font-size: variables.$component-text-size;
+        -fx-text-fill: variables.$component-text-color;
+        -fx-font-size: variables.$component-text-size;
+    }
+}
+
 .page-button-dragging {
     -fx-opacity: 0.55;
 }

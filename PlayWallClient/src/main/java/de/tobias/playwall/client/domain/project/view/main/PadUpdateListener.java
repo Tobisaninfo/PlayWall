@@ -30,6 +30,7 @@ class PadUpdateListener implements UpdateMessageEventListener<PadUpdate>
 		}
 
 		Platform.runLater(mainViewController::updateStyle);
+		Platform.runLater(mainViewController::updatePadSearchResults);
 	}
 
 	@Override

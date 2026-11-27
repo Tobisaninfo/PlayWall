@@ -26,6 +26,7 @@ class PageListener
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
 			mainViewController.showPage(page);
+			mainViewController.updatePadSearchResults();
 		});
 	}
 
@@ -38,6 +39,7 @@ class PageListener
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
 			mainViewController.showPage(page);
+			mainViewController.updatePadSearchResults();
 		});
 	}
 
@@ -50,6 +52,7 @@ class PageListener
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
 			mainViewController.showPage(page);
+			mainViewController.updatePadSearchResults();
 		});
 	}
 
@@ -75,6 +78,7 @@ class PageListener
 
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
+			mainViewController.updatePadSearchResults();
 
 			if(isDeletedPageShown)
 			{

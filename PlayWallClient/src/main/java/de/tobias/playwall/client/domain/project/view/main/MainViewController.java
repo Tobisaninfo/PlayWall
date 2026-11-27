@@ -85,6 +85,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TextField;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.*;
 import javafx.scene.layout.*;
@@ -133,6 +134,14 @@ public class MainViewController extends ViewControllerBase
 
 	@FXML
 	private HBox toolbar;
+	@FXML
+	private HBox padSearchBar;
+	@FXML
+	private TextField padSearchTextField;
+	@FXML
+	private Label padSearchResultLabel;
+	@FXML
+	private PlayWallButton padSearchCloseButton;
 	@FXML
 	private Button pageAddButton;
 	private ContextMenu pageAddButtonContextMenu;
@@ -298,6 +307,8 @@ public class MainViewController extends ViewControllerBase
 				globalDeleteButton.setSelected(false);
 			}
 		});
+
+		padSearchTextField.textProperty().addListener((_, _, _) -> updatePadSearchResults());
 
 		volumeSlider.valueProperty().addListener((_, oldValue, newValue) -> {
 			if(isSuppressVolumeUpdate)
@@ -484,7 +495,8 @@ public class MainViewController extends ViewControllerBase
 			minWidth = 500;
 		}
 
-		return new Size(minWidth, minHeight + toolbar.getHeight());
+		final double searchBarHeight = padSearchBar.isManaged() ? padSearchBar.prefHeight(-1) : 0;
+		return new Size(minWidth, minHeight + toolbar.getHeight() + searchBarHeight);
 	}
 
 	private void updateWindowProperties(Project project)
@@ -540,6 +552,7 @@ public class MainViewController extends ViewControllerBase
 				loadingOverlay.show();
 			}
 			this.projectController.loadProject(project);
+			updatePadSearchResults();
 
 			updateWindowProperties(project);
 			initializePadViews(project.getMetadata().getNumberOfHorizontalPads(), project.getMetadata().getNumberOfVerticalPads());
@@ -598,6 +611,7 @@ public class MainViewController extends ViewControllerBase
 			initializePadViews(project.getMetadata().getNumberOfHorizontalPads(), project.getMetadata().getNumberOfVerticalPads());
 
 			buildPageButtons();
+			updatePadSearchResults();
 			showPage(projectController.getCurrentPage());
 
 			log.info("Update project {}", project.getMetadata().getName());
@@ -955,7 +969,7 @@ public class MainViewController extends ViewControllerBase
 		undoMenuItem.setDisable(true);
 		redoMenuItem = createMenuItem(Strings.UI_MENU_EDIT_REDO, FontAwesomeType.ROTATE_RIGHT_SOLID, Optional.of(this::onMenuItemRedo), new KeyCharacterCombination("Z", KeyCombination.SHORTCUT_DOWN, KeyCombination.SHIFT_DOWN));
 		redoMenuItem.setDisable(true);
-		final MenuItem menuItemSearch = createMenuItem(Strings.UI_MENU_EDIT_SEARCH, FontAwesomeType.MAGNIFYING_GLASS_SOLID, Optional.empty());
+		final MenuItem menuItemSearch = createMenuItem(Strings.UI_MENU_EDIT_SEARCH, FontAwesomeType.MAGNIFYING_GLASS_SOLID, Optional.of(this::onMenuItemSearch), new KeyCharacterCombination("F", KeyCombination.SHORTCUT_DOWN));
 		final MenuItem menuItemReplaceMedia = createMenuItem(Strings.UI_MENU_EDIT_REPLACE_MEDIA, FontAwesomeType.FILE_AUDIO_SOLID, Optional.of(this::onMenuItemReplaceMedia));
 
 		final Menu menu = new Menu(Localization.getString(Strings.UI_MENU_EDIT));
@@ -1075,6 +1089,83 @@ public class MainViewController extends ViewControllerBase
 		{
 			log.error("Cannot save project", e);
 			errorAlertBuilder.createErrorAlert(null, Localization.getString(Strings.UI_ERRORS_SAVE), e.getMessage(), e.getError(), getContainingWindow()).showAndWait();
+		}
+	}
+
+	private void onMenuItemSearch(ActionEvent event)
+	{
+		if(padSearchBar.isVisible())
+		{
+			closePadSearch();
+			return;
+		}
+
+		padSearchBar.setVisible(true);
+		padSearchBar.setManaged(true);
+
+		if(keyboardMappingListener != null)
+		{
+			getStage().removeEventFilter(KeyEvent.ANY, keyboardMappingListener);
+		}
+
+		updatePadSearchResults();
+		padSearchTextField.requestFocus();
+	}
+
+	@FXML
+	private void onPadSearchClose(ActionEvent event)
+	{
+		closePadSearch();
+	}
+
+	private void closePadSearch()
+	{
+		padSearchTextField.clear();
+		padSearchBar.setVisible(false);
+		padSearchBar.setManaged(false);
+
+		if(keyboardMappingListener != null)
+		{
+			getStage().addEventFilter(KeyEvent.ANY, keyboardMappingListener);
+		}
+	}
+
+	void updatePadSearchResults()
+	{
+		final Project project = projectController.getProject();
+		final String text = padSearchTextField.getText();
+
+		padSearchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_NO_RESULTS));
+
+		if(project == null || text == null || text.isBlank())
+		{
+			return;
+		}
+
+		final String query = text.trim().toLowerCase();
+		int matchCount = 0;
+		int pageCount = 0;
+		for(Page page : project.getPages())
+		{
+			boolean pageHasMatch = false;
+			for(Pad pad : page.getPads())
+			{
+				final String name = pad.getName();
+				if(name != null && name.toLowerCase().contains(query))
+				{
+					matchCount++;
+					pageHasMatch = true;
+				}
+			}
+			if(pageHasMatch)
+			{
+				pageCount++;
+			}
+		}
+
+		if(matchCount > 0)
+		{
+			padSearchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_RESULT, matchCount, pageCount));
 		}
 	}
 

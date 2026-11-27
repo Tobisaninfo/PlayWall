@@ -44,6 +44,8 @@ public class Strings
 	public static final String UI_PAD_DRAG_DUPLICATE = "ui.pad.drag.duplicate";
 	public static final String UI_PAD_DRAG_SWAP = "ui.pad.drag.swap";
 	public static final String UI_PAD_DRAG_MOVE = "ui.pad.drag.move";
+	public static final String UI_PAD_SEARCH_RESULT = "ui.pad.search.result";
+	public static final String UI_PAD_SEARCH_NO_RESULTS = "ui.pad.search.no.results";
 
 	public static final String UI_MENU_FILE = "ui.menu.file";
 	public static final String UI_MENU_FILE_NEW_PROJECT = "ui.menu.file.new.project";
