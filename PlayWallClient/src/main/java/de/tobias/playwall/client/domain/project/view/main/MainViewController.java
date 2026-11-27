@@ -310,6 +310,24 @@ public class MainViewController extends ViewControllerBase
 
 		padSearchTextField.textProperty().addListener((_, _, _) -> updatePadSearchResults());
 
+		padSearchTextField.addEventFilter(KeyEvent.KEY_PRESSED, event ->
+		{
+			final boolean isUndo = undoMenuItem.getAccelerator().match(event);
+			if(isUndo && !undoMenuItem.isDisable())
+			{
+				event.consume();
+				undoMenuItem.fire();
+				return;
+			}
+
+			final boolean isRedo = redoMenuItem.getAccelerator().match(event);
+			if(isRedo && !redoMenuItem.isDisable())
+			{
+				event.consume();
+				redoMenuItem.fire();
+			}
+		});
+
 		volumeSlider.valueProperty().addListener((_, oldValue, newValue) -> {
 			if(isSuppressVolumeUpdate)
 			{
