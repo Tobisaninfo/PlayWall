@@ -202,7 +202,7 @@ class MainViewControllerPageTest extends AbstractViewControllerTest
 		Platform.runLater(() -> robot.interact(menuItem::fire));
 		WaitForAsyncUtils.waitForFxEvents();
 
-		final TextInputControl textInputControl = robot.lookup(".text-input").queryTextInputControl();
+		final TextInputControl textInputControl = robot.lookup("#textFieldName").queryTextInputControl();
 		Platform.runLater(() -> textInputControl.setText("New Page Name"));
 		WaitForAsyncUtils.waitForFxEvents();
 		robot.clickOn(robot.lookup("Speichern").queryButton());
@@ -224,7 +224,7 @@ class MainViewControllerPageTest extends AbstractViewControllerTest
 		Platform.runLater(() -> robot.interact(menuItem::fire));
 		WaitForAsyncUtils.waitForFxEvents();
 
-		final TextInputControl textInputControl = robot.lookup(".text-input").queryTextInputControl();
+		final TextInputControl textInputControl = robot.lookup("#textFieldName").queryTextInputControl();
 		Platform.runLater(() -> textInputControl.setText(""));
 		WaitForAsyncUtils.waitForFxEvents();
 		robot.clickOn(robot.lookup("Speichern").queryButton());

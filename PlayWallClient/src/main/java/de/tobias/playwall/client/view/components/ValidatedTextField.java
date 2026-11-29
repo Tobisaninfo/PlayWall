@@ -4,6 +4,7 @@ import de.tobias.playwall.client.utils.ChildExpandable;
 import de.tobias.playwall.client.view.validation.Validator;
 import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.beans.property.ReadOnlyBooleanWrapper;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -18,6 +19,7 @@ public class ValidatedTextField extends VBox implements ChildExpandable
 	private final TextField textField = new TextField();
 	private final Label errorLabel = new Label();
 	private final ReadOnlyBooleanWrapper valid = new ReadOnlyBooleanWrapper(true);
+	private final StringProperty textFieldId = new SimpleStringProperty();
 
 	@Getter
 	private Validator validator;
@@ -26,6 +28,7 @@ public class ValidatedTextField extends VBox implements ChildExpandable
 	{
 		textField.setMaxWidth(Double.MAX_VALUE);
 		textField.prefWidthProperty().bind(prefWidthProperty());
+		textFieldId.addListener((_, _, newValue) -> textField.setId(newValue));
 
 		errorLabel.getStyleClass().add("error-label");
 		errorLabel.prefWidthProperty().bind(prefWidthProperty());
@@ -117,4 +120,15 @@ public class ValidatedTextField extends VBox implements ChildExpandable
 		textField.setPromptText(text);
 	}
 
+	public StringProperty textFieldIdProperty() {
+		return textFieldId;
+	}
+
+	public void setTextFieldId(String id) {
+		textFieldId.set(id);
+	}
+
+	public String getTextFieldId() {
+		return textFieldId.get();
+	}
 }

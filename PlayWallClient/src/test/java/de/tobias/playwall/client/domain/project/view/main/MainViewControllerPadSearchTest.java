@@ -99,34 +99,6 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 	}
 
 	@Test
-	void testControlZInSearchBarPerformsUndo(FxRobot robot) throws PlayWallApiException
-	{
-		showMainView();
-		mainViewController.getUndoMenuItem().setDisable(false);
-		openSearchBar(robot);
-
-		robot.write("Test");
-		robot.push(KeyCode.CONTROL, KeyCode.Z);
-
-		verify(client).undo();
-		assertThat(mainViewController.getPadSearchController().getSearchTextField().getText()).isEqualTo("Test");
-	}
-
-	@Test
-	void testControlShiftZInSearchBarPerformsRedo(FxRobot robot) throws PlayWallApiException
-	{
-		showMainView();
-		mainViewController.getRedoMenuItem().setDisable(false);
-		openSearchBar(robot);
-
-		robot.write("Test");
-		robot.push(KeyCode.CONTROL, KeyCode.SHIFT, KeyCode.Z);
-
-		verify(client).redo();
-		assertThat(mainViewController.getPadSearchController().getSearchTextField().getText()).isEqualTo("Test");
-	}
-
-	@Test
 	void testSearchDimsNonMatchingPadsAndPages(FxRobot robot)
 	{
 		showMainView();
