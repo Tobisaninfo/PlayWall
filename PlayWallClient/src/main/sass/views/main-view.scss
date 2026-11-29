@@ -26,6 +26,10 @@
         -fx-font-weight: bold;
         -fx-cursor: hand;
     }
+
+    &.search-dimmed {
+        -fx-opacity: 0.5;
+    }
 }
 
 .pad-search-bar {

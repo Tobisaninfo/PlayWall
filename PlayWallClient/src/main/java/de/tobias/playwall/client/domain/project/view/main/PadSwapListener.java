@@ -15,6 +15,7 @@ class PadSwapListener
 {
 	private final ClientProjectController projectController;
 	private final MainViewController mainViewController;
+	private final PadSearchController padSearchController;
 
 	@EventListener(PadSwapUpdate.class)
 	void onPadReplace(PadSwapUpdate message)
@@ -25,7 +26,7 @@ class PadSwapListener
 		updatePadView(message.getPad2(), message.getPad1());
 
 		Platform.runLater(mainViewController::updateStyle);
-		Platform.runLater(mainViewController::updatePadSearchResults);
+		Platform.runLater(padSearchController::refresh);
 	}
 
 	private void updatePadView(UUID pad1, UUID pad2)

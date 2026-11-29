@@ -115,7 +115,6 @@ import static de.tobias.playwall.client.view.components.ViewConstants.DEFAULT_CO
 public class MainViewController extends ViewControllerBase
 {
 	private static final int PROJECT_NAME_MAX_NUMBER_OF_CHARACTERS_IN_HEADER_BAR = 60;
-	private static final double PAD_SEARCH_DIM_OPACITY = 0.5;
 
 	@FXML
 	private HeaderBar headerBar;
@@ -135,14 +134,6 @@ public class MainViewController extends ViewControllerBase
 
 	@FXML
 	private HBox toolbar;
-	@FXML
-	private HBox padSearchBar;
-	@FXML
-	private TextField padSearchTextField;
-	@FXML
-	private Label padSearchResultLabel;
-	@FXML
-	private PlayWallButton padSearchCloseButton;
 	@FXML
 	private Button pageAddButton;
 	private ContextMenu pageAddButtonContextMenu;
@@ -211,14 +202,13 @@ public class MainViewController extends ViewControllerBase
 	private Toast padErrorsToast;
 
 	private final List<PadView> padViews = new ArrayList<>();
-	private final Set<UUID> padSearchMatchingPadIds = new HashSet<>();
-	private final Set<UUID> padSearchMatchingPageIds = new HashSet<>();
-	private boolean padSearchActive;
 
 	private final ClientProjectController projectController;
 	private final ClientSettingsController settingsController;
 
 	private PageViewActions pageViewActions;
+	@FXML
+	private PadSearchController padSearchController;
 
 	private ProjectSettingsViewController projectSettingsViewController;
 	private ProgramSettingsViewController programSettingsViewController;
@@ -244,6 +234,22 @@ public class MainViewController extends ViewControllerBase
 
 		headerBar.setLeft(headerBox);
 
+		padSearchController.configure(projectController, padViews, pageButtons, undoMenuItem, redoMenuItem, visible -> {
+			if(keyboardMappingListener == null)
+			{
+				return;
+			}
+
+			if(visible)
+			{
+				getStage().removeEventFilter(KeyEvent.ANY, keyboardMappingListener);
+			}
+			else
+			{
+				getStage().addEventFilter(KeyEvent.ANY, keyboardMappingListener);
+			}
+		});
+
 		connectionStatusLabel = new Label();
 		connectionStatusLabel.getStyleClass().add("connection-status");
 		headerBar.setRight(connectionStatusLabel);
@@ -267,17 +273,17 @@ public class MainViewController extends ViewControllerBase
 		eventHandler.registerListener(projectLoadedListener);
 		projectListener = new ProjectListener(projectMapper, projectController, this);
 		eventHandler.registerListener(projectListener);
-		pageAddListener = new PageListener(projectController, this, pageMapper, pageSettingsMapper);
+		pageAddListener = new PageListener(projectController, this, padSearchController, pageMapper, pageSettingsMapper);
 		eventHandler.registerListener(pageAddListener);
-		padUpdateListener = new PadUpdateListener(projectController, this, padMapper);
+		padUpdateListener = new PadUpdateListener(projectController, this, padSearchController, padMapper);
 		eventHandler.registerListener(padUpdateListener);
 		padLoadedListener = new PadLoadedListener(projectController, this);
 		eventHandler.registerListener(padLoadedListener);
 		padStatusListener = new PadStatusListener(projectController, this);
 		eventHandler.registerListener(padStatusListener);
-		padReplaceListener = new PadReplaceListener(projectController, padMapper, this);
+		padReplaceListener = new PadReplaceListener(projectController, padMapper, this, padSearchController);
 		eventHandler.registerListener(padReplaceListener);
-		padSwapListener = new PadSwapListener(projectController, this);
+		padSwapListener = new PadSwapListener(projectController, this, padSearchController);
 		eventHandler.registerListener(padSwapListener);
 		padPlayPositionListener = new PadPlayPositionListener(projectController, this);
 		eventHandler.registerListener(padPlayPositionListener);
@@ -309,26 +315,6 @@ public class MainViewController extends ViewControllerBase
 			if(Boolean.TRUE.equals(newValue))
 			{
 				globalDeleteButton.setSelected(false);
-			}
-		});
-
-		padSearchTextField.textProperty().addListener((_, _, _) -> updatePadSearchResults());
-
-		padSearchTextField.addEventFilter(KeyEvent.KEY_PRESSED, event ->
-		{
-			final boolean isUndo = undoMenuItem.getAccelerator().match(event);
-			if(isUndo && !undoMenuItem.isDisable())
-			{
-				event.consume();
-				undoMenuItem.fire();
-				return;
-			}
-
-			final boolean isRedo = redoMenuItem.getAccelerator().match(event);
-			if(isRedo && !redoMenuItem.isDisable())
-			{
-				event.consume();
-				redoMenuItem.fire();
 			}
 		});
 
@@ -517,7 +503,8 @@ public class MainViewController extends ViewControllerBase
 			minWidth = 500;
 		}
 
-		final double searchBarHeight = padSearchBar.isManaged() ? padSearchBar.prefHeight(-1) : 0;
+		final HBox searchBar = padSearchController.getRoot();
+		final double searchBarHeight = searchBar.isManaged() ? searchBar.prefHeight(-1) : 0;
 		return new Size(minWidth, minHeight + toolbar.getHeight() + searchBarHeight);
 	}
 
@@ -579,7 +566,7 @@ public class MainViewController extends ViewControllerBase
 			initializePadViews(project.getMetadata().getNumberOfHorizontalPads(), project.getMetadata().getNumberOfVerticalPads());
 
 			buildPageButtons();
-			updatePadSearchResults();
+			padSearchController.refresh();
 
 			client.project(project.getMetadata().getId()).load();
 
@@ -633,7 +620,7 @@ public class MainViewController extends ViewControllerBase
 			initializePadViews(project.getMetadata().getNumberOfHorizontalPads(), project.getMetadata().getNumberOfVerticalPads());
 
 			buildPageButtons();
-			updatePadSearchResults();
+			padSearchController.refresh();
 			showPage(projectController.getCurrentPage());
 
 			log.info("Update project {}", project.getMetadata().getName());
@@ -698,7 +685,7 @@ public class MainViewController extends ViewControllerBase
 		});
 
 		pageButtons.highlightPageButton(projectController.getCurrentPage());
-		applyPadSearchVisualState();
+		padSearchController.applyVisualState();
 	}
 
 	@FXML
@@ -760,7 +747,7 @@ public class MainViewController extends ViewControllerBase
 
 		// Highlight the current page button
 		pageButtons.highlightPageButton(page);
-		applyPadSearchVisualState();
+		padSearchController.applyVisualState();
 
 		styleable.renderStylesheets(getStage(), page, projectMetadata);
 
@@ -1118,108 +1105,7 @@ public class MainViewController extends ViewControllerBase
 
 	private void onMenuItemSearch(ActionEvent event)
 	{
-		if(padSearchBar.isVisible())
-		{
-			closePadSearch();
-			return;
-		}
-
-		padSearchBar.setVisible(true);
-		padSearchBar.setManaged(true);
-
-		if(keyboardMappingListener != null)
-		{
-			getStage().removeEventFilter(KeyEvent.ANY, keyboardMappingListener);
-		}
-
-		updatePadSearchResults();
-		padSearchTextField.requestFocus();
-	}
-
-	@FXML
-	private void onPadSearchClose(ActionEvent event)
-	{
-		closePadSearch();
-	}
-
-	private void closePadSearch()
-	{
-		padSearchTextField.clear();
-		padSearchBar.setVisible(false);
-		padSearchBar.setManaged(false);
-
-		if(keyboardMappingListener != null)
-		{
-			getStage().addEventFilter(KeyEvent.ANY, keyboardMappingListener);
-		}
-	}
-
-	void updatePadSearchResults()
-	{
-		final Project project = projectController.getProject();
-		final String text = padSearchTextField.getText();
-
-		padSearchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_NO_RESULTS));
-		padSearchMatchingPadIds.clear();
-		padSearchMatchingPageIds.clear();
-		padSearchActive = false;
-
-		if(project == null || text == null || text.isBlank())
-		{
-			applyPadSearchVisualState();
-			return;
-		}
-
-		padSearchActive = true;
-		final String query = text.trim().toLowerCase();
-		int matchCount = 0;
-		int pageCount = 0;
-		for(Page page : project.getPages())
-		{
-			boolean pageHasMatch = false;
-			for(Pad pad : page.getPads())
-			{
-				final String name = pad.getName();
-				if(name != null && name.toLowerCase().contains(query))
-				{
-					matchCount++;
-					pageHasMatch = true;
-					padSearchMatchingPadIds.add(pad.getId());
-				}
-			}
-			if(pageHasMatch)
-			{
-				pageCount++;
-				padSearchMatchingPageIds.add(page.getId());
-			}
-		}
-
-		if(matchCount > 0)
-		{
-			padSearchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_RESULT, matchCount, pageCount));
-		}
-
-		applyPadSearchVisualState();
-	}
-
-	private void applyPadSearchVisualState()
-	{
-		for(PadView padView : padViews)
-		{
-			final ClientPadController padController = padView.getPadController();
-			final Pad pad = padController == null ? null : padController.getPad();
-			final boolean isMatch = pad != null && padSearchMatchingPadIds.contains(pad.getId());
-			padView.getRootNode().setOpacity(padSearchActive && !isMatch ? PAD_SEARCH_DIM_OPACITY : 1.0);
-		}
-
-		for(Node node : pageButtons.getChildren())
-		{
-			if(node.getUserData() instanceof Page page)
-			{
-				final boolean isMatch = padSearchMatchingPageIds.contains(page.getId());
-				node.setOpacity(padSearchActive && !isMatch ? PAD_SEARCH_DIM_OPACITY : 1.0);
-			}
-		}
+		padSearchController.toggle();
 	}
 
 	private void onMenuItemUndo(ActionEvent event)

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import de.tobias.playwall.client.view.components.PlayWallButton?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+
+<HBox fx:id="root" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="de.tobias.playwall.client.domain.project.view.main.PadSearchController"
+      alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="14.0" styleClass="pad-search-bar" visible="false" managed="false">
+    <children>
+        <TextField fx:id="searchTextField" promptText="%ui.pad.search.prompt" HBox.hgrow="ALWAYS"/>
+        <Label fx:id="searchResultLabel" styleClass="pad-search-result-label" minWidth="150.0"
+               text="%ui.pad.search.no.results" alignment="CENTER"/>
+        <PlayWallButton fx:id="closeButton" icon="XMARK_SOLID" onAction="#onClose" focusTraversable="false"/>
+    </children>
+</HBox>

@@ -14,6 +14,7 @@ class PageListener
 {
 	private final ClientProjectController projectController;
 	private final MainViewController mainViewController;
+	private final PadSearchController padSearchController;
 	private final PageMapper pageMapper;
 	private final PageSettingsMapper pageSettingsMapper;
 
@@ -26,7 +27,7 @@ class PageListener
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
 			mainViewController.showPage(page);
-			mainViewController.updatePadSearchResults();
+			padSearchController.refresh();
 		});
 	}
 
@@ -39,7 +40,7 @@ class PageListener
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
 			mainViewController.showPage(page);
-			mainViewController.updatePadSearchResults();
+			padSearchController.refresh();
 		});
 	}
 
@@ -52,7 +53,7 @@ class PageListener
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
 			mainViewController.showPage(page);
-			mainViewController.updatePadSearchResults();
+			padSearchController.refresh();
 		});
 	}
 
@@ -78,7 +79,7 @@ class PageListener
 
 		Platform.runLater(() -> {
 			mainViewController.buildPageButtons();
-			mainViewController.updatePadSearchResults();
+			padSearchController.refresh();
 
 			if(isDeletedPageShown)
 			{

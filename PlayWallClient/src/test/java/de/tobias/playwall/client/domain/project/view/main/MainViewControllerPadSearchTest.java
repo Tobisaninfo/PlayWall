@@ -7,6 +7,7 @@ import de.tobias.playwall.client.domain.page.Page;
 import de.tobias.playwall.client.domain.project.Project;
 import de.tobias.playwall.client.net.Client;
 import de.tobias.playwall.client.net.PlayWallApiException;
+import de.tobias.playwall.client.view.components.ViewConstants;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
@@ -18,6 +19,7 @@ import org.testfx.util.WaitForAsyncUtils;
 
 import java.util.Map;
 
+import static de.tobias.playwall.client.domain.project.view.main.PadSearchController.SEARCH_DIMMED_STYLECLASS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -70,25 +72,30 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 				.orElseThrow();
 	}
 
+	private void assertDimmed(Node node, boolean dimmed)
+	{
+		assertThat(node.getStyleClass().contains(SEARCH_DIMMED_STYLECLASS)).isEqualTo(dimmed);
+	}
+
 	@Test
 	void testSearchResults(FxRobot robot)
 	{
 		showMainView();
 		openSearchBar(robot);
 
-		assertThat(mainViewController.getPadSearchResultLabel().getText()).isEqualTo("keine Treffer");
+		assertThat(mainViewController.getPadSearchController().getSearchResultLabel().getText()).isEqualTo("keine Treffer");
 
-		robot.clickOn(mainViewController.getPadSearchTextField());
+		robot.clickOn(mainViewController.getPadSearchController().getSearchTextField());
 		robot.write("test");
 
-		assertThat(mainViewController.getPadSearchResultLabel().getText()).isEqualTo("2 Treffer auf 2 Seiten");
+		assertThat(mainViewController.getPadSearchController().getSearchResultLabel().getText()).isEqualTo("2 Treffer auf 2 Seiten");
 
-		Platform.runLater(() -> mainViewController.getPadSearchTextField().clear());
+		Platform.runLater(() -> mainViewController.getPadSearchController().getSearchTextField().clear());
 		WaitForAsyncUtils.waitForFxEvents();
-		assertThat(mainViewController.getPadSearchResultLabel().getText()).isEqualTo("keine Treffer");
+		assertThat(mainViewController.getPadSearchController().getSearchResultLabel().getText()).isEqualTo("keine Treffer");
 
 		robot.write("unbekannt");
-		assertThat(mainViewController.getPadSearchResultLabel().getText()).isEqualTo("keine Treffer");
+		assertThat(mainViewController.getPadSearchController().getSearchResultLabel().getText()).isEqualTo("keine Treffer");
 	}
 
 	@Test
@@ -102,7 +109,7 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 		robot.push(KeyCode.CONTROL, KeyCode.Z);
 
 		verify(client).undo();
-		assertThat(mainViewController.getPadSearchTextField().getText()).isEqualTo("Test");
+		assertThat(mainViewController.getPadSearchController().getSearchTextField().getText()).isEqualTo("Test");
 	}
 
 	@Test
@@ -116,7 +123,7 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 		robot.push(KeyCode.CONTROL, KeyCode.SHIFT, KeyCode.Z);
 
 		verify(client).redo();
-		assertThat(mainViewController.getPadSearchTextField().getText()).isEqualTo("Test");
+		assertThat(mainViewController.getPadSearchController().getSearchTextField().getText()).isEqualTo("Test");
 	}
 
 	@Test
@@ -127,16 +134,16 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 
 		robot.write("Pad 2");
 
-		assertThat(mainViewController.getPadSearchResultLabel().getText()).isEqualTo("1 Treffer auf 1 Seiten");
-		assertThat(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(0.5);
-		assertThat(getPageButton(project.getPage(0)).getOpacity()).isEqualTo(0.5);
-		assertThat(getPageButton(project.getPage(1)).getOpacity()).isEqualTo(1.0);
+		assertThat(mainViewController.getPadSearchController().getSearchResultLabel().getText()).isEqualTo("1 Treffer auf 1 Seiten");
+		assertDimmed(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode(), true);
+		assertDimmed(getPageButton(project.getPage(0)), true);
+		assertDimmed(getPageButton(project.getPage(1)), false);
 
 		Platform.runLater(() -> mainViewController.showPage(1));
 		WaitForAsyncUtils.waitForFxEvents();
 
-		assertThat(mainViewController.getPadViewForPadId(project.getPage(1).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(1.0);
-		assertThat(mainViewController.getPadViewForPadId(project.getPage(1).getPad(1).getId()).getRootNode().getOpacity()).isEqualTo(0.5);
+		assertDimmed(mainViewController.getPadViewForPadId(project.getPage(1).getPad(0).getId()).getRootNode(), false);
+		assertDimmed(mainViewController.getPadViewForPadId(project.getPage(1).getPad(1).getId()).getRootNode(), true);
 	}
 
 	@Test
@@ -146,13 +153,13 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 		openSearchBar(robot);
 
 		robot.write("Pad 2");
-		assertThat(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(0.5);
-		assertThat(getPageButton(project.getPage(0)).getOpacity()).isEqualTo(0.5);
+		assertDimmed(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode(), true);
+		assertDimmed(getPageButton(project.getPage(0)), true);
 
-		robot.clickOn(mainViewController.getPadSearchCloseButton());
+		robot.clickOn(mainViewController.getPadSearchController().getCloseButton());
 
-		assertThat(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(1.0);
-		assertThat(getPageButton(project.getPage(0)).getOpacity()).isEqualTo(1.0);
-		assertThat(getPageButton(project.getPage(1)).getOpacity()).isEqualTo(1.0);
+		assertDimmed(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode(), false);
+		assertDimmed(getPageButton(project.getPage(0)), false);
+		assertDimmed(getPageButton(project.getPage(1)), false);
 	}
 }

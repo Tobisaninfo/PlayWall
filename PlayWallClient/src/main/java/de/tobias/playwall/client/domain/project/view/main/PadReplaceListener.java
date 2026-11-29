@@ -16,6 +16,7 @@ class PadReplaceListener
 	private final ClientProjectController projectController;
 	private final PadMapper padMapper;
 	private final MainViewController mainViewController;
+	private final PadSearchController padSearchController;
 
 	@EventListener(PadReplaceUpdate.class)
 	void onPadReplace(PadReplaceUpdate message)
@@ -32,6 +33,6 @@ class PadReplaceListener
 		}
 
 		Platform.runLater(mainViewController::updateStyle);
-		Platform.runLater(mainViewController::updatePadSearchResults);
+		Platform.runLater(padSearchController::refresh);
 	}
 }

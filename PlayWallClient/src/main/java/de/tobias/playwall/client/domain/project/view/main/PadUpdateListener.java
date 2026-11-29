@@ -15,6 +15,7 @@ class PadUpdateListener implements UpdateMessageEventListener<PadUpdate>
 {
 	private final ClientProjectController projectController;
 	private final MainViewController mainViewController;
+	private final PadSearchController padSearchController;
 	private final PadMapper padMapper;
 
 	@Override
@@ -30,7 +31,7 @@ class PadUpdateListener implements UpdateMessageEventListener<PadUpdate>
 		}
 
 		Platform.runLater(mainViewController::updateStyle);
-		Platform.runLater(mainViewController::updatePadSearchResults);
+		Platform.runLater(padSearchController::refresh);
 	}
 
 	@Override
