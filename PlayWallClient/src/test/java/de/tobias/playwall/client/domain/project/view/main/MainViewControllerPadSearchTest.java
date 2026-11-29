@@ -3,10 +3,12 @@ package de.tobias.playwall.client.domain.project.view.main;
 import de.tobias.playwall.client.AbstractViewControllerTest;
 import de.tobias.playwall.client.appcontext.AppContext;
 import de.tobias.playwall.client.appcontext.AppContextHolder;
+import de.tobias.playwall.client.domain.page.Page;
 import de.tobias.playwall.client.domain.project.Project;
 import de.tobias.playwall.client.net.Client;
 import de.tobias.playwall.client.net.PlayWallApiException;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import javafx.scene.input.KeyCode;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Test;
@@ -60,6 +62,14 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 		robot.clickOn(robot.lookup(".menu-item").lookup("Kacheln suchen").queryLabeled());
 	}
 
+	private Node getPageButton(Page page)
+	{
+		return mainViewController.getPageButtons().getChildren().stream()
+				.filter(node -> page.equals(node.getUserData()))
+				.findFirst()
+				.orElseThrow();
+	}
+
 	@Test
 	void testSearchResults(FxRobot robot)
 	{
@@ -107,5 +117,42 @@ class MainViewControllerPadSearchTest extends AbstractViewControllerTest
 
 		verify(client).redo();
 		assertThat(mainViewController.getPadSearchTextField().getText()).isEqualTo("Test");
+	}
+
+	@Test
+	void testSearchDimsNonMatchingPadsAndPages(FxRobot robot)
+	{
+		showMainView();
+		openSearchBar(robot);
+
+		robot.write("Pad 2");
+
+		assertThat(mainViewController.getPadSearchResultLabel().getText()).isEqualTo("1 Treffer auf 1 Seiten");
+		assertThat(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(0.5);
+		assertThat(getPageButton(project.getPage(0)).getOpacity()).isEqualTo(0.5);
+		assertThat(getPageButton(project.getPage(1)).getOpacity()).isEqualTo(1.0);
+
+		Platform.runLater(() -> mainViewController.showPage(1));
+		WaitForAsyncUtils.waitForFxEvents();
+
+		assertThat(mainViewController.getPadViewForPadId(project.getPage(1).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(1.0);
+		assertThat(mainViewController.getPadViewForPadId(project.getPage(1).getPad(1).getId()).getRootNode().getOpacity()).isEqualTo(0.5);
+	}
+
+	@Test
+	void testCloseSearchRestoresOpacity(FxRobot robot)
+	{
+		showMainView();
+		openSearchBar(robot);
+
+		robot.write("Pad 2");
+		assertThat(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(0.5);
+		assertThat(getPageButton(project.getPage(0)).getOpacity()).isEqualTo(0.5);
+
+		robot.clickOn(mainViewController.getPadSearchCloseButton());
+
+		assertThat(mainViewController.getPadViewForPadId(project.getPage(0).getPad(0).getId()).getRootNode().getOpacity()).isEqualTo(1.0);
+		assertThat(getPageButton(project.getPage(0)).getOpacity()).isEqualTo(1.0);
+		assertThat(getPageButton(project.getPage(1)).getOpacity()).isEqualTo(1.0);
 	}
 }

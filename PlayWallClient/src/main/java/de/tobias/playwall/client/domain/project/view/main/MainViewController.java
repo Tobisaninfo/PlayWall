@@ -115,6 +115,7 @@ import static de.tobias.playwall.client.view.components.ViewConstants.DEFAULT_CO
 public class MainViewController extends ViewControllerBase
 {
 	private static final int PROJECT_NAME_MAX_NUMBER_OF_CHARACTERS_IN_HEADER_BAR = 60;
+	private static final double PAD_SEARCH_DIM_OPACITY = 0.5;
 
 	@FXML
 	private HeaderBar headerBar;
@@ -210,6 +211,9 @@ public class MainViewController extends ViewControllerBase
 	private Toast padErrorsToast;
 
 	private final List<PadView> padViews = new ArrayList<>();
+	private final Set<UUID> padSearchMatchingPadIds = new HashSet<>();
+	private final Set<UUID> padSearchMatchingPageIds = new HashSet<>();
+	private boolean padSearchActive;
 
 	private final ClientProjectController projectController;
 	private final ClientSettingsController settingsController;
@@ -570,12 +574,12 @@ public class MainViewController extends ViewControllerBase
 				loadingOverlay.show();
 			}
 			this.projectController.loadProject(project);
-			updatePadSearchResults();
 
 			updateWindowProperties(project);
 			initializePadViews(project.getMetadata().getNumberOfHorizontalPads(), project.getMetadata().getNumberOfVerticalPads());
 
 			buildPageButtons();
+			updatePadSearchResults();
 
 			client.project(project.getMetadata().getId()).load();
 
@@ -694,6 +698,7 @@ public class MainViewController extends ViewControllerBase
 		});
 
 		pageButtons.highlightPageButton(projectController.getCurrentPage());
+		applyPadSearchVisualState();
 	}
 
 	@FXML
@@ -755,6 +760,7 @@ public class MainViewController extends ViewControllerBase
 
 		// Highlight the current page button
 		pageButtons.highlightPageButton(page);
+		applyPadSearchVisualState();
 
 		styleable.renderStylesheets(getStage(), page, projectMetadata);
 
@@ -1154,12 +1160,17 @@ public class MainViewController extends ViewControllerBase
 		final String text = padSearchTextField.getText();
 
 		padSearchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_NO_RESULTS));
+		padSearchMatchingPadIds.clear();
+		padSearchMatchingPageIds.clear();
+		padSearchActive = false;
 
 		if(project == null || text == null || text.isBlank())
 		{
+			applyPadSearchVisualState();
 			return;
 		}
 
+		padSearchActive = true;
 		final String query = text.trim().toLowerCase();
 		int matchCount = 0;
 		int pageCount = 0;
@@ -1173,17 +1184,41 @@ public class MainViewController extends ViewControllerBase
 				{
 					matchCount++;
 					pageHasMatch = true;
+					padSearchMatchingPadIds.add(pad.getId());
 				}
 			}
 			if(pageHasMatch)
 			{
 				pageCount++;
+				padSearchMatchingPageIds.add(page.getId());
 			}
 		}
 
 		if(matchCount > 0)
 		{
 			padSearchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_RESULT, matchCount, pageCount));
+		}
+
+		applyPadSearchVisualState();
+	}
+
+	private void applyPadSearchVisualState()
+	{
+		for(PadView padView : padViews)
+		{
+			final ClientPadController padController = padView.getPadController();
+			final Pad pad = padController == null ? null : padController.getPad();
+			final boolean isMatch = pad != null && padSearchMatchingPadIds.contains(pad.getId());
+			padView.getRootNode().setOpacity(padSearchActive && !isMatch ? PAD_SEARCH_DIM_OPACITY : 1.0);
+		}
+
+		for(Node node : pageButtons.getChildren())
+		{
+			if(node.getUserData() instanceof Page page)
+			{
+				final boolean isMatch = padSearchMatchingPageIds.contains(page.getId());
+				node.setOpacity(padSearchActive && !isMatch ? PAD_SEARCH_DIM_OPACITY : 1.0);
+			}
 		}
 	}
 
