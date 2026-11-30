@@ -18,6 +18,7 @@ import de.tobias.playwall.client.appcontext.ViewController;
 import de.tobias.playwall.client.domain.mapping.KeyNameLocalizer;
 import de.tobias.playwall.client.domain.mapping.action.ActionDescription;
 import de.tobias.playwall.client.domain.mapping.action.ActionSettingsViewController;
+import de.tobias.playwall.client.domain.mapping.action.ActionStringify;
 import de.tobias.playwall.client.domain.midi.MidiCoordinator;
 import de.tobias.playwall.client.domain.midi.event.MidiDeviceSelected;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
@@ -489,6 +490,11 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		if(action == null)
 		{
 			return false;
+		}
+
+		if(action instanceof ActionStringify stringify)
+		{
+			return stringify.stringify(projectController.getProject()).toLowerCase().contains(query.toLowerCase());
 		}
 
 		return action.toString().toLowerCase().contains(query.toLowerCase());
