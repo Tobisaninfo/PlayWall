@@ -3,7 +3,8 @@ const props = defineProps<{
   /** The download currently selected on the Linux card; the steps depend on it. */
   platformId: PlatformId
   url: string
-  arch: string
+  /** Name of the selected variant, e.g. "AppImage (ARM64)". */
+  label: string
 }>()
 
 const {t, te} = useI18n()
@@ -55,7 +56,7 @@ defineExpose({open})
             {{ t('download.guide.title') }}
           </h2>
           <p class="mt-1 font-mono text-xs uppercase tracking-wide text-pw-text-muted">
-            {{ arch }} · {{ kind === 'appimage' ? '.AppImage' : '.tar.gz' }}
+            {{ label }}
           </p>
         </div>
         <button

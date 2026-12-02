@@ -52,6 +52,7 @@
                 "name": "Linux",
                 "arch": "AMD64",
                 "extension": ".AppImage",
+                "label": "AppImage",
                 "requirements": "glibc 2.34 or later\ne.g. Debian 12+, Ubuntu 22.04+ or a current Arch-based distribution\nGTK 3, ALSA and Mesa from the system, see the installation guide",
                 "instructions": "Make the file executable (chmod +x) and run it."
             },
@@ -59,6 +60,7 @@
                 "name": "Linux",
                 "arch": "AMD64",
                 "extension": ".tar.gz",
+                "label": "tar.gz",
                 "requirements": "glibc 2.34 or later\ne.g. Debian 12+, Ubuntu 22.04+ or a current Arch-based distribution\nGTK 3, ALSA and Mesa from the system, see the installation guide",
                 "instructions": "Extract the archive and run PlayWall/bin/PlayWall."
             },
@@ -66,6 +68,7 @@
                 "name": "Linux",
                 "arch": "ARM64",
                 "extension": ".AppImage",
+                "label": "AppImage (ARM64)",
                 "requirements": "glibc 2.38 or later\ne.g. Debian 13+ or Ubuntu 24.04+\nGTK 3, ALSA and Mesa from the system, see the installation guide",
                 "instructions": "Make the file executable (chmod +x) and run it."
             },
@@ -73,6 +76,7 @@
                 "name": "Linux",
                 "arch": "ARM64",
                 "extension": ".tar.gz",
+                "label": "tar.gz (ARM64)",
                 "requirements": "glibc 2.38 or later\ne.g. Debian 13+ or Ubuntu 24.04+\nGTK 3, ALSA and Mesa from the system, see the installation guide",
                 "instructions": "Extract the archive and run PlayWall/bin/PlayWall."
             }

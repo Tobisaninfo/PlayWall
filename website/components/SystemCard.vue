@@ -23,6 +23,7 @@ const rows = computed(() =>
         url,
         arch: t(`download.platforms.${id}.arch`),
         extension: t(`download.platforms.${id}.extension`),
+        label: te(`download.platforms.${id}.label`) ? t(`download.platforms.${id}.label`) : undefined,
         requirements: t(`download.platforms.${id}.requirements`).split('\n'),
         instructions: te(`download.platforms.${id}.instructions`) ? t(`download.platforms.${id}.instructions`) : undefined,
       }]
@@ -104,7 +105,7 @@ const selectedRow = computed(
               @change="selectedId = ($event.target as HTMLSelectElement).value as PlatformId"
           >
             <option v-for="row in rows" :key="row.id" :value="row.id">
-              {{ row.arch }} ({{ row.extension }})
+              {{ row.label ?? `${row.arch} (${row.extension})` }}
             </option>
           </select>
           <svg
@@ -140,7 +141,7 @@ const selectedRow = computed(
             ref="guideModal"
             :platform-id="selectedRow.id"
             :url="selectedRow.url"
-            :arch="selectedRow.arch"
+            :label="selectedRow.label ?? `${selectedRow.arch} (${selectedRow.extension})`"
         />
       </template>
       <a
