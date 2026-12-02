@@ -112,6 +112,31 @@
             "glibcArm64": "ARM64-Builds benötigen glibc 2.38 oder neuer, z.B. Debian 13+ oder Ubuntu 24.04+. Ältere Systeme wie Debian 12 oder Ubuntu 22.04 werden nicht unterstützt."
         }
     },
+    "snapshot": {
+        "title": "Snapshot-Download",
+        "subtitle": "Die aktuellste Entwicklungsversion von PlayWall",
+        "badge": "Snapshot",
+        "bannerTitle": "Entwicklungsversion – nicht für den produktiven Einsatz",
+        "bannerText": "Snapshots sind automatisch gebaute Zwischenstände. Sie können Fehler enthalten, Projekte beschädigen und ändern sich laufend. Sichere deine Projekte, bevor du sie benutzt.",
+        "versionLabel": "Aktuelle Snapshot-Version",
+        "loading": "Aktuelle Snapshot-Version wird ermittelt …",
+        "error": "Die aktuelle Snapshot-Version konnte nicht ermittelt werden.",
+        "retry": "Erneut versuchen",
+        "empty": "Für diese Snapshot-Version sind keine Downloads verfügbar.",
+        "columns": {
+            "variant": "Variante",
+            "deployed": "Deploy-Datum",
+            "download": "Download"
+        },
+        "groups": {
+            "windows": "Windows",
+            "macos": "macOS",
+            "linux": "Linux",
+            "companion": "Companion Plugin"
+        },
+        "companionVariant": "Plugin (.tgz)",
+        "stableLink": "Zur stabilen Version"
+    },
     "companion": {
         "title": "Companion Plugin",
         "subtitle": "PlayWall über Bitfocus Companion steuern, z.B. mit einem Stream Deck.",

@@ -46,8 +46,12 @@ export default defineNuxtConfig({
         ],
         prerender: {
             crawlLinks: true,
+            // Download links are proxied to Artifactory by nginx and are no pages. The crawler skips well-known file
+            // extensions only, so e.g. ".AppImage" links would fail the build (prefix match: all /downloads-* paths).
+            ignore: ['/downloads'],
             failOnError: true,
-            routes: ['/api/version.json'],
+            // The hidden snapshot page is not linked anywhere, so the crawler would not find it
+            routes: ['/api/version.json', '/de/download-snapshot', '/en/download-snapshot'],
         },
     },
 
