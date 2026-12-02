@@ -10,7 +10,6 @@ import de.tobias.playwall.client.domain.page.view.PageButtons;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.domain.project.Project;
 import de.tobias.playwall.client.view.components.PlayWallButton;
-import de.tobias.playwall.client.view.components.ViewConstants;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -123,8 +122,6 @@ public class PadSearchController
 
 		active = true;
 		final String query = text.trim().toLowerCase();
-		int matchCount = 0;
-		int pageCount = 0;
 
 		for(Page page : project.getPages())
 		{
@@ -134,7 +131,6 @@ public class PadSearchController
 				final String name = pad.getName();
 				if(name != null && name.toLowerCase().contains(query))
 				{
-					matchCount++;
 					pageHasMatch = true;
 					matchingPadIds.add(pad.getId());
 				}
@@ -142,14 +138,13 @@ public class PadSearchController
 
 			if(pageHasMatch)
 			{
-				pageCount++;
 				matchingPageIds.add(page.getId());
 			}
 		}
 
-		if(matchCount > 0)
+		if(!matchingPadIds.isEmpty())
 		{
-			searchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_RESULT, matchCount, pageCount));
+			searchResultLabel.setText(Localization.getString(Strings.UI_PAD_SEARCH_RESULT, matchingPadIds.size(), matchingPageIds.size()));
 		}
 		applyVisualState();
 	}
