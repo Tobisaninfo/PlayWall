@@ -2,7 +2,7 @@
 Type=Application
 Name=PlayWall
 GenericName=Soundboard
-Comment=Interactive audio-visual presentations and soundboard
+Comment=Interactive audio playback for live events
 Exec=AppRun
 Icon=playwall
 Terminal=false
