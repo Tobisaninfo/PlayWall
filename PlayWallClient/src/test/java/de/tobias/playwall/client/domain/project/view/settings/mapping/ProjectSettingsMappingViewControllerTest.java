@@ -19,6 +19,7 @@ import de.tobias.playwall.client.view.style.color.ModernColor;
 import de.tobias.playwall.common.api.common.TimeMode;
 import de.tobias.playwall.common.api.page.update.PageDeleteUpdate;
 import javafx.application.Platform;
+import javafx.scene.Node;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
@@ -189,7 +190,9 @@ class ProjectSettingsMappingViewControllerTest extends AbstractViewControllerTes
 		final ProjectMetadata projectMetadata = getProjectMetadataWithMapping();
 		openSettingsTab(projectMetadata);
 
-		Platform.runLater(() -> robot.clickOn(mappingViewController.getSearchByKeyButton()));
+		robot.clickOn(mappingViewController.getSearchByKeyButton());
+		WaitForAsyncUtils.waitForFxEvents();
+		robot.clickOn(robot.lookup(".context-menu").lookup("Tastatur").<Node>query());
 		WaitForAsyncUtils.waitForFxEvents();
 
 		robot.press(KeyCode.K);
