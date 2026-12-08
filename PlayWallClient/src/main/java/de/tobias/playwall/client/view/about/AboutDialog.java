@@ -75,19 +75,19 @@ public class AboutDialog extends ModalDialogBase<Void>
 				System.getProperty("java.vendor"), System.getProperty("javafx.version"),
 				System.getProperty("javafx.runtime.version")));
 
-		final Hyperlink websiteLink = new Hyperlink(Localization.getString(Strings.UI_DIALOG_ABOUT_WEBSITE));
+		final Hyperlink websiteLink = new Hyperlink(app.getUserInfo(AppUserInfoStrings.class).website());
 		websiteLink.setFocusTraversable(false);
 		websiteLink.setOnAction(e -> {
-			String url = app.getUserInfo(AppUserInfoStrings.class).website();
+			final String url = app.getUserInfo(AppUserInfoStrings.class).website();
 			openWebsite(url);
 		});
 		websiteContainer.getChildren().add(websiteLink);
 
-		final Hyperlink codeLink = new Hyperlink(Localization.getString(Strings.UI_DIALOG_ABOUT_CODE));
+		final Hyperlink codeLink = new Hyperlink(app.getUserInfo(AppUserInfoStrings.class).repository());
 		codeLink.setPadding(Insets.EMPTY);
 		codeLink.setFocusTraversable(false);
-		codeLink.setOnAction(e -> {
-			String url = app.getUserInfo(AppUserInfoStrings.class).repository();
+		codeLink.setOnAction(_ -> {
+			final String url = app.getUserInfo(AppUserInfoStrings.class).repository();
 			openWebsite(url);
 		});
 		codeContainer.getChildren().add(codeLink);

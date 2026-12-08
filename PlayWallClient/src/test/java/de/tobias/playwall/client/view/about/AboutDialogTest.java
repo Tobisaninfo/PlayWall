@@ -43,6 +43,6 @@ class AboutDialogTest extends AbstractViewControllerTest
 		assertThat(aboutDialog.getLibsLink()).hasText("Bibliotheken anzeigen…");
 		assertThat(aboutDialog.getPlatformLabel().getText()).isNotBlank();
 		assertThat(((Hyperlink) aboutDialog.getWebsiteContainer().getChildren().get(1)).getText()).isEqualTo("https://playwall.thecodelabs.de");
-		assertThat(((Hyperlink) aboutDialog.getCodeContainer().getChildren().get(1)).getText()).isEqualTo("https://thecodelabs.de/PlayWall/PlayWall");
+		assertThat(((Hyperlink) aboutDialog.getCodeContainer().getChildren().get(1)).getText()).isEqualTo("https://github.com/Tobisaninfo/PlayWall");
 	}
 }

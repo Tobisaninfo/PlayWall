@@ -1178,7 +1178,7 @@ public class MainViewController extends ViewControllerBase
 							Localization.getString(Strings.UI_NOTIFICATION_INFO),
 							Localization.getString(Strings.UI_NOTIFICATION_UPDATE_AVAILABLE, currentVersion, latestVersion),
 							ToastType.INFO,
-							new ToastAction(Localization.getString(Strings.UI_DIALOG_ABOUT_WEBSITE), () -> openWebsite(website))));
+							new ToastAction(app.getUserInfo(AppUserInfoStrings.class).repository(), () -> openWebsite(website))));
 				}
 				else
 				{
