@@ -13,6 +13,8 @@ import de.tobias.playwall.client.appcontext.loader.AppContextLoaderRequest;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
+import java.util.Map;
+
 import static org.mockito.Mockito.*;
 
 public class AppEnvironmentSetup implements BeforeEachCallback
@@ -38,6 +40,9 @@ public class AppEnvironmentSetup implements BeforeEachCallback
 		when(appInfo.getName()).thenReturn("PlayWall");
 		when(appInfo.getVersion()).thenReturn("0.0.1");
 		when(appInfo.getAuthor()).thenReturn("TheCodeLabs");
+		when(appInfo.getUserInfo()).thenReturn(Map.of(
+				"website", "https://playwall.thecodelabs.de",
+				"repository", "https://github.com/Tobisaninfo/PlayWall"));
 		when(appSpy.getInfo()).thenReturn(appInfo);
 		context.registerLazySingleton(App.class, _ -> appSpy);
 
