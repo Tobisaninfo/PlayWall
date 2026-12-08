@@ -65,7 +65,7 @@ public class MidiInputDialog extends AbstractInputKeyDialog<MidiInputKey>
 		stage.setHeight(210);
 		stage.setWidth(350);
 
-		stage.setOnShowing(_ -> midi.getDevice().getPublisher().addMidiListener(midiListener, 1));
+		stage.setOnShowing(_ -> midi.getDevice().getPublisher().addMidiListener(midiListener, 10));
 		stage.setOnHiding(_ -> midi.getDevice().getPublisher().removeMidiListener(midiListener));
 	}
 
