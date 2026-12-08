@@ -7,6 +7,7 @@
 <?import de.tobias.playwall.client.view.components.PlayWallButton?>
 <?import java.lang.String?>
 <?import de.tobias.playwall.client.view.components.settings.SettingsRow?>
+<?import de.thecodelabs.utils.ui.icon.FontIcon?>
 <SettingsPage fx:id="settingsPage" provideScrollPane="false" maxHeight="1.7976931348623157E308" VBox.vgrow="ALWAYS"
               xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1">
 
@@ -22,10 +23,26 @@
                     <TextField fx:id="searchTextField" promptText="%ui.settings.project.mapping.search.prompt"/>
                     <HBox spacing="7" alignment="CENTER_LEFT">
                         <children>
-                            <PlayWallButton fx:id="searchByKeyButton" onAction="#onSearchByKey"
-                                            icon="MAGNIFYING_GLASS_SOLID" text="%ui.settings.project.mapping.search.key.prompt"
+                            <MenuButton fx:id="searchByKeyButton"
+                                        text="%ui.settings.project.mapping.search.key.prompt"
                                             maxWidth="1.7976931348623157E308"
-                                            styleClass="project-settings--search-by-key-button"/>
+                                        styleClass="project-settings--search-by-key-button">
+                                <graphic>
+                                    <FontIcon icon="MAGNIFYING_GLASS_SOLID"/>
+                                </graphic>
+                                <items>
+                                    <MenuItem mnemonicParsing="false" text="Tastatur" onAction="#onSearchByKeyboard">
+                                        <graphic>
+                                            <FontIcon icon="KEYBOARD_SOLID"/>
+                                        </graphic>
+                                    </MenuItem>
+                                    <MenuItem mnemonicParsing="false" text="Midi" onAction="#onSearchByMidi">
+                                        <graphic>
+                                            <FontIcon icon="TACHOGRAPH_DIGITAL_SOLID"/>
+                                        </graphic>
+                                    </MenuItem>
+                                </items>
+                            </MenuButton>
                             <HBox fx:id="searchByKeyLabelContainer" alignment="CENTER" HBox.hgrow="ALWAYS" maxWidth="Infinity">
                                 <children>
                                     <Label fx:id="searchByKeyLabel" alignment="CENTER" visible="false">

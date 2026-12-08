@@ -10,6 +10,8 @@ import de.thecodelabs.midi.mapping.input.MidiInputKey;
 import de.thecodelabs.midi.midi.Midi;
 import de.thecodelabs.midi.midi.message.MidiMessageListener;
 import de.thecodelabs.utils.ui.Alerts;
+import de.thecodelabs.utils.ui.icon.FontAwesomeType;
+import de.thecodelabs.utils.ui.icon.FontIcon;
 import de.thecodelabs.utils.util.Localization;
 import de.tobias.playwall.client.Strings;
 import de.tobias.playwall.client.appcontext.AppContextHolder;
@@ -35,7 +37,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
 import javafx.stage.Modality;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -81,7 +82,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 
 	@FXML
 	@Getter(AccessLevel.PACKAGE)
-	private PlayWallButton searchByKeyButton;
+	private MenuButton searchByKeyButton;
 
 	@FXML
 	@Getter(AccessLevel.PACKAGE)
@@ -108,7 +109,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 
 	private final ProjectSettingsMappingPageListener projectSettingsMappingPageListener = new ProjectSettingsMappingPageListener(this);
 
-	private KeyCode searchKeyCode;
+	private InputKey searchKey;
 
 	private boolean updatingActionTabs;
 	private InputKey activeSettingsKey;
@@ -139,6 +140,8 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	protected void init()
 	{
 		super.init();
+
+		searchByKeyButton.setGraphic(new FontIcon(FontAwesomeType.MAGNIFYING_GLASS_SOLID));
 
 		mappingListView.setCellFactory(_ -> new InputKeyCell(projectController.getProject(), key -> {
 			final Mapping mapping = getActiveMapping();
@@ -334,7 +337,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	}
 
 	@FXML
-	private void onSearchByKey()
+	private void onSearchByKeyboard()
 	{
 		final KeyboardInputDialog dialog = AppContextHolder.getInstance().get(KeyboardInputDialog.class);
 		final Optional<KeyboardInputKey> result = dialog.showAndWait(new AbstractInputKeyDialog.Param(getActiveMapping(), true), getContainingWindow());
@@ -342,8 +345,25 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		{
 			searchTextField.clear();
 
-			searchKeyCode = key.code();
+			searchKey = key;
 			searchByKeyLabel.setText(KeyNameLocalizer.getKeyName(key.code()));
+			searchByKeyLabel.setVisible(true);
+			searchByKeyClearButton.setVisible(true);
+			rebuildInputListView();
+		});
+	}
+
+	@FXML
+	private void onSearchByMidi()
+	{
+		final MidiInputDialog dialog = AppContextHolder.getInstance().get(MidiInputDialog.class);
+		final Optional<MidiInputKey> result = dialog.showAndWait(new AbstractInputKeyDialog.Param(getActiveMapping(), true), getContainingWindow());
+		result.ifPresent(key ->
+		{
+			searchTextField.clear();
+
+			searchKey = key;
+			searchByKeyLabel.setText(Byte.toString(key.value()));
 			searchByKeyLabel.setVisible(true);
 			searchByKeyClearButton.setVisible(true);
 			rebuildInputListView();
@@ -353,7 +373,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	@FXML
 	private void onSearchByKeyClear()
 	{
-		searchKeyCode = null;
+		searchKey = null;
 		searchByKeyLabel.setText(null);
 		searchByKeyLabel.setVisible(false);
 		searchByKeyClearButton.setVisible(false);
@@ -468,7 +488,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		final String query = searchTextField.getText();
 		final List<InputKey> visibleInputKeys = mapping.getAllInputKeys().stream()
 				.sorted(new InputKeyComparator())
-				.filter(key -> searchKeyCode != null ? matchesKey(key, searchKeyCode) : matchesSearch(key, query))
+				.filter(key -> searchKey != null ? Objects.equals(key, searchKey) : matchesSearch(key, query))
 				.toList();
 		inputKeyList.setAll(visibleInputKeys);
 		mappingListView.refresh();
@@ -498,15 +518,5 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		}
 
 		return action.toString().toLowerCase().contains(query.toLowerCase());
-	}
-
-	private boolean matchesKey(InputKey key, KeyCode keyCode)
-	{
-		return switch(key)
-		{
-			case KeyboardInputKey k -> k.key() != null && k.key().equalsIgnoreCase(keyCode.getName());
-			case MidiInputKey _ -> false;
-			default -> throw new IllegalStateException("Unexpected value: " + key);
-		};
 	}
 }
