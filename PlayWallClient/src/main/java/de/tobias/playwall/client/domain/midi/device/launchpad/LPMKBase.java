@@ -32,6 +32,13 @@ public abstract class LPMKBase extends CustomMidiDevice
 	}
 
 	@Override
+	public void highlightKey(MidiDevice midiDevice, MidiInputKey key)
+	{
+		midiDevice.sendMidiMessage(new MidiMessage(MidiMessageType.NOTE_ON, (byte) LPMKBase.FEEDBACK_LIGHT, key.value(), (byte) 0));
+		midiDevice.sendMidiMessage(new MidiMessage(MidiMessageType.NOTE_ON, (byte) LPMKBase.FEEDBACK_FLASH, key.value(), (byte) 3));
+	}
+
+	@Override
 	public void onFeedbackClear(MidiDevice midiDevice)
 	{
 		final int maxMainKeyNumber = 89;

@@ -103,8 +103,8 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	private final MidiCoordinator midiCoordinator;
 	private final Midi midi;
 	private final MappingRegistry mappingRegistry;
-	private final Map<Class<? extends Action>, ActionTab> actionTabMap = FXCollections.observableHashMap();
 
+	private final Map<Class<? extends Action>, ActionTab> actionTabMap = FXCollections.observableHashMap();
 	private final ObservableList<InputKey> inputKeyList = FXCollections.observableArrayList();
 
 	private final ProjectSettingsMappingPageListener projectSettingsMappingPageListener = new ProjectSettingsMappingPageListener(this);
@@ -286,6 +286,8 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		if(midi.getDevice() != null)
 		{
 			midi.getDevice().getPublisher().addMidiListener(midiMessageListener, 5);
+
+			updateHighlightOfSelectedKey(getActiveMapping());
 		}
 	}
 
@@ -295,6 +297,8 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		if(midi.getDevice() != null)
 		{
 			midi.getDevice().getPublisher().removeMidiListener(midiMessageListener);
+
+			stopHighlightingOfSelectedKey(getActiveMapping());
 		}
 	}
 
@@ -454,7 +458,39 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 				actionTab.actionSettingsViewController.createFeedbackValueViews(newValue, actionTab.feedbackStates, midiCoordinator);
 				activeSettingsKey = newValue;
 			}
+
+			if(newValue instanceof MidiInputKey key)
+			{
+				updateHighlightOfSelectedKey(key, mapping);
+			}
 		}
+	}
+
+	private void updateHighlightOfSelectedKey(Mapping mapping)
+	{
+		if(getSelectedKey() instanceof MidiInputKey key)
+		{
+			updateHighlightOfSelectedKey(key, mapping);
+		}
+		else
+		{
+			updateHighlightOfSelectedKey(null, mapping);
+		}
+	}
+
+	private void updateHighlightOfSelectedKey(MidiInputKey key, Mapping mapping)
+	{
+		stopHighlightingOfSelectedKey(mapping);
+		if(key != null)
+		{
+			midiCoordinator.lookupCustomDevice().ifPresent(device -> device.highlightKey(midi.getDevice(), key));
+		}
+	}
+
+	private void stopHighlightingOfSelectedKey(Mapping mapping)
+	{
+		midiCoordinator.clearFeedback();
+		midiCoordinator.showCurrentFeedback(mapping);
 	}
 
 	private void onInputKeyDeleted(InputKey key)
@@ -463,6 +499,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		if(mapping != null)
 		{
 			mapping.removeInputKey(key);
+			updateHighlightOfSelectedKey(mapping);
 			rebuildInputListView();
 		}
 	}
