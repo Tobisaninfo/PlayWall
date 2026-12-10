@@ -6,6 +6,8 @@ import de.thecodelabs.midi.mapping.feedback.FeedbackState;
 import de.thecodelabs.midi.mapping.feedback.FeedbackValue;
 import de.thecodelabs.midi.mapping.input.InputKey;
 import de.thecodelabs.utils.ui.NVC;
+import de.thecodelabs.utils.util.Localization;
+import de.tobias.playwall.client.Strings;
 import de.tobias.playwall.client.appcontext.AppContextHolder;
 import de.tobias.playwall.client.domain.midi.MidiCoordinator;
 import de.tobias.playwall.client.domain.midi.device.CustomMidiDevice;
@@ -29,7 +31,7 @@ public abstract class ActionSettingsViewController extends NVC
 	@FXML
 	private VBox feedbackValueContainer;
 
-	private final CheckBox autoColorModeCheckBox = new CheckBox("Farbe automatisch aus dem Projekt bestimmen");
+	private final CheckBox autoColorModeCheckBox = new CheckBox(Localization.getString(Strings.UI_ACTION_AUTO_COLOR));
 
 	private List<FeedbackValueSettingsViewController> feedbackValueSettingsViewControllers;
 

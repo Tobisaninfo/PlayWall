@@ -132,6 +132,7 @@ public class Strings
 	public static final String UI_DIALOG_KEYBOARD_INPUT_PLACEHOLDER = "ui.dialog.keyboard.input.placeholder";
 
 	public static final String UI_ACTION_PAGE_NAME = "action.page.name";
+	public static final String UI_ACTION_AUTO_COLOR = "ui.action.auto_color";
 
 	public static final String ACTION_PAD_DETAILS_PAGE_ID = "action.pad.details.page.id";
 	public static final String ACTION_PAD_DETAILS_PAGE_ACTIVE = "action.pad.details.page.active";
