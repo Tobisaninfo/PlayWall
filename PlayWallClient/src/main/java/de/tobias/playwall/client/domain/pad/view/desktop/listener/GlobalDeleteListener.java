@@ -1,7 +1,7 @@
 package de.tobias.playwall.client.domain.pad.view.desktop.listener;
 
 import de.tobias.playwall.client.domain.pad.Pad;
-import de.tobias.playwall.client.domain.pad.view.desktop.DesktopPadView;
+import de.tobias.playwall.client.domain.pad.view.PadView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import lombok.AllArgsConstructor;
@@ -14,7 +14,7 @@ public class GlobalDeleteListener implements PadInputListener
 	private final Consumer<Pad> onPadDeleted;
 
 	@Override
-	public void onMouseClicked(DesktopPadView padView, MouseEvent event)
+	public void onMouseClicked(PadView padView, MouseEvent event)
 	{
 		if(event.getButton() == MouseButton.PRIMARY)
 		{
@@ -23,7 +23,7 @@ public class GlobalDeleteListener implements PadInputListener
 		}
 	}
 
-	private void onPadViewClicked(DesktopPadView padView)
+	private void onPadViewClicked(PadView padView)
 	{
 		final Pad pad = padView.getPadController().getPad();
 		onPadDeleted.accept(pad);

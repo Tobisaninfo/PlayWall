@@ -1,7 +1,7 @@
 package de.tobias.playwall.client.domain.pad.view.desktop.listener;
 
 import de.tobias.playwall.client.domain.pad.Pad;
-import de.tobias.playwall.client.domain.pad.view.desktop.DesktopPadView;
+import de.tobias.playwall.client.domain.pad.view.PadView;
 import de.tobias.playwall.client.view.components.GlobalColorPicker;
 import de.tobias.playwall.client.view.style.color.ModernColor;
 import javafx.scene.input.MouseButton;
@@ -23,7 +23,7 @@ public class GlobalPickerColorListener implements PadInputListener
 	private final Set<UUID> dragAndDropSelectedPads = new HashSet<>();
 
 	@Override
-	public void onMouseClicked(DesktopPadView padView, MouseEvent event)
+	public void onMouseClicked(PadView padView, MouseEvent event)
 	{
 		if(event.getButton() == MouseButton.PRIMARY)
 		{
@@ -34,7 +34,7 @@ public class GlobalPickerColorListener implements PadInputListener
 	}
 
 	@Override
-	public void onDragDetected(DesktopPadView padView, MouseEvent event)
+	public void onDragDetected(PadView padView, MouseEvent event)
 	{
 		if(event.isPrimaryButtonDown())
 		{
@@ -45,7 +45,7 @@ public class GlobalPickerColorListener implements PadInputListener
 	}
 
 	@Override
-	public void onMouseDragEntered(DesktopPadView padView, MouseEvent event)
+	public void onMouseDragEntered(PadView padView, MouseEvent event)
 	{
 		if(event.isPrimaryButtonDown())
 		{
@@ -55,13 +55,13 @@ public class GlobalPickerColorListener implements PadInputListener
 	}
 
 	@Override
-	public void onMouseReleased(DesktopPadView padView, MouseEvent event)
+	public void onMouseReleased(PadView padView, MouseEvent event)
 	{
 		updatePadColor(dragAndDropSelectedPads);
 		event.consume();
 	}
 
-	private void onPadViewSelected(DesktopPadView padView)
+	private void onPadViewSelected(PadView padView)
 	{
 		final Pad pad = padView.getPadController().getPad();
 		dragAndDropSelectedPads.add(pad.getId());

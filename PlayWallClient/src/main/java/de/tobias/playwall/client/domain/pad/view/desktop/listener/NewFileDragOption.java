@@ -2,7 +2,7 @@ package de.tobias.playwall.client.domain.pad.view.desktop.listener;
 
 import de.thecodelabs.utils.ui.icon.FontAwesomeType;
 import de.thecodelabs.utils.util.Localization;
-import de.tobias.playwall.client.domain.pad.view.desktop.DesktopPadView;
+import de.tobias.playwall.client.domain.pad.view.PadView;
 import de.tobias.playwall.client.view.components.drag.DropOption;
 import de.tobias.playwall.common.utils.FileFormats;
 import javafx.scene.input.DragEvent;
@@ -27,7 +27,7 @@ public class NewFileDragOption implements DropOption
 	private final FileFormats.PadContentType contentType;
 
 	@Override
-	public void handleDrag(DesktopPadView padView, DragEvent event)
+	public void handleDrag(PadView padView, DragEvent event)
 	{
 		final Dragboard dragboard = event.getDragboard();
 		final List<File> files = dragboard.getFiles();

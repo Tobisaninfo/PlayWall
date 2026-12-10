@@ -5,7 +5,7 @@ import de.thecodelabs.utils.util.Localization;
 import de.tobias.playwall.client.Strings;
 import de.tobias.playwall.client.domain.pad.Pad;
 import de.tobias.playwall.client.domain.pad.PadIndex;
-import de.tobias.playwall.client.domain.pad.view.desktop.DesktopPadView;
+import de.tobias.playwall.client.domain.pad.view.PadView;
 import de.tobias.playwall.client.domain.pad.view.desktop.listener.PadDragListener;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.net.FluentClient;
@@ -26,7 +26,7 @@ public class PadDropMoveOption implements DropOption
 	private final ErrorAlertBuilder errorAlertBuilder;
 
 	@Override
-	public void handleDrag(DesktopPadView padView, DragEvent event)
+	public void handleDrag(PadView padView, DragEvent event)
 	{
 		final Dragboard dragboard = event.getDragboard();
 		final PadIndex sourcePadIndex = PadDragListener.readPadIndex(dragboard);

@@ -1,22 +1,20 @@
 package de.tobias.playwall.client.domain.pad.view.desktop.listener;
 
 import de.tobias.playwall.client.domain.pad.ClientPadController;
-import de.tobias.playwall.client.domain.pad.view.desktop.DesktopPadView;
+import de.tobias.playwall.client.domain.pad.view.PadView;
 import de.tobias.playwall.client.view.components.drag.DropOption;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-@Slf4j
 public class FileDragListener implements PadInputListener
 {
 	@Override
-	public void onDragOver(DesktopPadView padView, DragEvent event)
+	public void onDragOver(PadView padView, DragEvent event)
 	{
 		if(event.getDragboard().hasFiles())
 		{
@@ -43,7 +41,7 @@ public class FileDragListener implements PadInputListener
 	}
 
 	@Override
-	public void onDragExited(DesktopPadView padView, DragEvent event)
+	public void onDragExited(PadView padView, DragEvent event)
 	{
 		if(event.getDragboard().hasFiles())
 		{
@@ -53,7 +51,7 @@ public class FileDragListener implements PadInputListener
 	}
 
 	@Override
-	public void onDragDropped(DesktopPadView padView, DragEvent event)
+	public void onDragDropped(PadView padView, DragEvent event)
 	{
 		final Dragboard dragboard = event.getDragboard();
 		if(dragboard.hasFiles())

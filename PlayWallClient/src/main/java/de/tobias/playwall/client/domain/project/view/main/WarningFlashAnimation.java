@@ -3,12 +3,8 @@ package de.tobias.playwall.client.domain.project.view.main;
 import de.thecodelabs.utils.jfx.ColorUtils;
 import de.tobias.playwall.client.appcontext.Service;
 import de.tobias.playwall.client.domain.pad.ClientPadController;
-import de.tobias.playwall.client.domain.pad.view.desktop.DesktopPadView;
-import javafx.animation.Animation;
-import javafx.animation.Interpolator;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
+import de.tobias.playwall.client.domain.pad.view.PadView;
+import javafx.animation.*;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.scene.paint.Color;
@@ -22,12 +18,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class WarningFlashAnimation
 {
-	private DesktopPadView padView;
+	private PadView padView;
 
 	private final ObjectProperty<Color> flashColor = new SimpleObjectProperty<>();
 	private Timeline toggleTimeline;
 
-	public void init(DesktopPadView padView)
+	public void init(PadView padView)
 	{
 		this.padView = padView;
 		flashColor.addListener((_, _, newColor) -> applyColor(newColor));
