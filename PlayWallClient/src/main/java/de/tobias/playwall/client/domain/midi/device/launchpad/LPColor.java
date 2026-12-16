@@ -51,8 +51,8 @@ public enum LPColor implements Paintable
 	DARK_BLUE_2(46, Color.rgb(30, 67, 255), false),
 	DARK_BLUE_3(45, Color.rgb(30, 67, 255), true),
 
-	PURPLE_1(49, Color.rgb(125, 73, 255), false),
-	PURPLE_2(49, Color.rgb(125, 73, 255), false),
+	PURPLE_1(51, Color.rgb(125, 73, 255), false),
+	PURPLE_2(50, Color.rgb(125, 73, 255), false),
 	PURPLE_3(49, Color.rgb(125, 73, 255), true),
 
 	VIOLET_1(55, Color.rgb(254, 85, 255), false),
