@@ -11,7 +11,7 @@
 <SettingsPage fx:id="settingsPage" provideScrollPane="false" maxHeight="1.7976931348623157E308" VBox.vgrow="ALWAYS"
               xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1">
 
-    <SettingsRow icon="KEYBOARD_SOLID" title="%ui.settings.project.mapping.midi.device">
+    <SettingsRow icon="TACHOGRAPH_DIGITAL_SOLID" title="%ui.settings.project.mapping.midi.device">
         <ComboBox fx:id="midiDeviceComboBox"/>
     </SettingsRow>
 
@@ -31,12 +31,14 @@
                                     <FontIcon icon="MAGNIFYING_GLASS_SOLID"/>
                                 </graphic>
                                 <items>
-                                    <MenuItem mnemonicParsing="false" text="Tastatur" onAction="#onSearchByKeyboard">
+                                    <MenuItem mnemonicParsing="false" text="%ui.settings.project.mapping.type.keyboard"
+                                              onAction="#onSearchByKeyboard">
                                         <graphic>
                                             <FontIcon icon="KEYBOARD_SOLID"/>
                                         </graphic>
                                     </MenuItem>
-                                    <MenuItem mnemonicParsing="false" text="Midi" onAction="#onSearchByMidi">
+                                    <MenuItem mnemonicParsing="false" text="%ui.settings.project.mapping.type.midi"
+                                              onAction="#onSearchByMidi">
                                         <graphic>
                                             <FontIcon icon="TACHOGRAPH_DIGITAL_SOLID"/>
                                         </graphic>
