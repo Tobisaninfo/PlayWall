@@ -429,6 +429,8 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 			oldActionTab.actionSettingsViewController.applySettingsForFeedbackValues(oldValue, oldActionTab.feedbackStates);
 		}
 
+		stopHighlightingOfSelectedKey(mapping);
+
 		// Show new action
 		if(newValue != null)
 		{
@@ -499,8 +501,8 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		if(mapping != null)
 		{
 			mapping.removeInputKey(key);
-			updateHighlightOfSelectedKey(mapping);
 			rebuildInputListView();
+			updateHighlightOfSelectedKey(mapping);
 		}
 	}
 
