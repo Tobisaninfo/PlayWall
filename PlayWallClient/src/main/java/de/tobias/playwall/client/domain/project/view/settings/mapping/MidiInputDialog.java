@@ -8,6 +8,7 @@ import de.thecodelabs.utils.util.Localization;
 import de.tobias.playwall.client.Strings;
 import de.tobias.playwall.client.appcontext.InjectConstructor;
 import de.tobias.playwall.client.appcontext.ViewController;
+import de.tobias.playwall.client.domain.midi.MidiListenerPriority;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -65,7 +66,7 @@ public class MidiInputDialog extends AbstractInputKeyDialog<MidiInputKey>
 		stage.setHeight(210);
 		stage.setWidth(350);
 
-		stage.setOnShowing(_ -> midi.getDevice().getPublisher().addMidiListener(midiListener, 10));
+		stage.setOnShowing(_ -> midi.getDevice().getPublisher().addMidiListener(midiListener, MidiListenerPriority.MAPPING_ADD_KEY));
 		stage.setOnHiding(_ -> midi.getDevice().getPublisher().removeMidiListener(midiListener));
 	}
 

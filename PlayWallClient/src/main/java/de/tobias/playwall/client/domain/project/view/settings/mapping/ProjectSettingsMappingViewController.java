@@ -22,6 +22,7 @@ import de.tobias.playwall.client.domain.mapping.action.ActionDescription;
 import de.tobias.playwall.client.domain.mapping.action.ActionSettingsViewController;
 import de.tobias.playwall.client.domain.mapping.action.ActionStringify;
 import de.tobias.playwall.client.domain.midi.MidiCoordinator;
+import de.tobias.playwall.client.domain.midi.MidiListenerPriority;
 import de.tobias.playwall.client.domain.midi.event.MidiDeviceSelected;
 import de.tobias.playwall.client.domain.project.ClientProjectController;
 import de.tobias.playwall.client.domain.project.view.settings.BaseProjectSettingsViewController;
@@ -291,7 +292,7 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 	{
 		if(midi.getDevice() != null)
 		{
-			midi.getDevice().getPublisher().addMidiListener(midiMessageListener, 5);
+			midi.getDevice().getPublisher().addMidiListener(midiMessageListener, MidiListenerPriority.MAPPING_LIST);
 
 			updateHighlightOfSelectedKey(getActiveMapping());
 		}

@@ -111,7 +111,7 @@ public class MidiCoordinator
 		// Register new listener
 		if(device != null)
 		{
-			device.getPublisher().addMidiListener(midiMappingListener);
+			device.getPublisher().addMidiListener(midiMappingListener, MidiListenerPriority.MAIN_VIEW_LISTENER);
 		}
 	}
 
