@@ -27,6 +27,8 @@ class PageActionSettingsViewController extends ActionSettingsViewController
 		pageModeComboBox.getItems().addAll(PageAction.PageActionMode.values());
 		pageModeComboBox.setCellFactory(_ -> new EnumCell<>(PageAction.PageActionMode.class));
 		pageModeComboBox.setButtonCell(new EnumCell<>(PageAction.PageActionMode.class));
+		pageModeComboBox.getSelectionModel().selectedItemProperty().addListener((_, _, newValue) ->
+				setAutoColorModeCheckBoxVisibility(newValue == PageAction.PageActionMode.JUMP));
 
 		pageNumberRow.visibleProperty().bind(pageModeComboBox.getSelectionModel().selectedItemProperty()
 				.isEqualTo(PageAction.PageActionMode.JUMP));
