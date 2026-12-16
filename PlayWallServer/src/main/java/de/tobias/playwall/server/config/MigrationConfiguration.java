@@ -24,7 +24,7 @@ class MigrationConfiguration
 						JsonMigrationStepForEachValue.of("/metadata/mappings",
 								JsonMigrationStepAddToTypedObject.of("/action", "/type", "pad", "/autoColorMode", true)),
 						JsonMigrationStepForEachValue.of("/metadata/mappings",
-								JsonMigrationStepAddToTypedObject.of("/action", "/type", "page", "/autoColorMode", true)))
+								JsonMigrationStepAddToTypedObject.of("/action", "/type", "page", "/autoColorMode", false)))
 				.build();
 	}
 
