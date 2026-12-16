@@ -130,8 +130,13 @@ public class ProjectSettingsMappingViewController extends BaseProjectSettingsVie
 		this.mappingRegistry = mappingRegistry;
 
 		this.midiMessageListener = midiMessage -> {
-			Platform.runLater(() ->
-					mappingListView.getSelectionModel().select(new MidiInputKey(midiMessage.getPayload()[0])));
+			final MidiInputKey key = new MidiInputKey(midiMessage.getPayload()[0]);
+			Platform.runLater(() -> {
+				if(inputKeyList.contains(key))
+				{
+					mappingListView.getSelectionModel().select(key);
+				}
+			});
 			midiMessage.consume();
 		};
 	}
