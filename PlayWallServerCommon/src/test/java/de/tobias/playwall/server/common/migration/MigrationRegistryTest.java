@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Map;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -583,5 +585,70 @@ class MigrationRegistryTest
 	private static JsonNode json(String source)
 	{
 		return new JsonMapper().readTree(source);
+	}
+
+	@Test
+	void testReplaceValueInTypedObjectReplacesOnlyMatchingValues()
+	{
+		final MigrationRegistry registry = MigrationRegistry.builder(2, "/VERSION")
+				.migrateTo(2, JsonMigrationStepForEach.of("/items", JsonMigrationStepReplaceValueInTypedObject.ofInts("/fv", "/type", "lp", "/value", Map.of(21, 17, 41, 33))))
+				.build();
+
+		final JsonNode migrated = registry.migrate(json("""
+				{"VERSION": 1, "items": [
+					{"fv": {"type": "lp", "value": 21}},
+					{"fv": {"type": "lp", "value": 41}},
+					{"fv": {"type": "lp", "value": 3}},
+					{"fv": {"type": "other", "value": 21}},
+					{"fv": {"type": "lp"}},
+					{"fv": null},
+					{}
+				]}""")).node();
+
+		assertThat(migrated).isEqualTo(json("""
+				{"VERSION": 2, "items": [
+					{"fv": {"type": "lp", "value": 17}},
+					{"fv": {"type": "lp", "value": 33}},
+					{"fv": {"type": "lp", "value": 3}},
+					{"fv": {"type": "other", "value": 21}},
+					{"fv": {"type": "lp"}},
+					{"fv": null},
+					{}
+				]}"""));
+	}
+
+	@Test
+	void testForEachOptionalSkipsMissingAndNullArray()
+	{
+		final MigrationRegistry registry = MigrationRegistry.builder(2, "/VERSION")
+				.migrateTo(2, JsonMigrationStepForEach.ofOptional("/pads", JsonMigrationStepAdd.of("/active", true)))
+				.build();
+
+		assertThat(registry.migrate(json("{\"VERSION\": 1}")).node()).isEqualTo(json("{\"VERSION\": 2}"));
+		assertThat(registry.migrate(json("{\"VERSION\": 1, \"pads\": null}")).node()).isEqualTo(json("{\"VERSION\": 2, \"pads\": null}"));
+	}
+
+	@Test
+	void testForEachOptionalRejectsNonArray()
+	{
+		final MigrationRegistry registry = MigrationRegistry.builder(2, "/VERSION")
+				.migrateTo(2, JsonMigrationStepForEach.ofOptional("/pads", JsonMigrationStepAdd.of("/active", true)))
+				.build();
+
+		final JsonNode node = json("{\"VERSION\": 1, \"pads\": 5}");
+		assertThatThrownBy(() -> registry.migrate(node)).isInstanceOf(MigrationException.class);
+	}
+
+	@Test
+	void testReplaceValueInTypedObjectSupportsStringsAndRequiresMatchingNodeType()
+	{
+		final MigrationRegistry registry = MigrationRegistry.builder(2, "/VERSION")
+				.migrateTo(2, JsonMigrationStepForEach.of("/items", JsonMigrationStepReplaceValueInTypedObject.ofStrings("/fv", "/type", "t", "/mode", Map.of("OLD", "NEW", "1", "2"))))
+				.build();
+
+		assertThat(registry.migrate(json("""
+				{"VERSION": 1, "items": [{"fv": {"type": "t", "mode": "OLD"}}, {"fv": {"type": "t", "mode": 1}}, {"fv": {"type": "t", "mode": "KEEP"}}]}""")).node())
+				.isEqualTo(json("""
+						{"VERSION": 2, "items": [{"fv": {"type": "t", "mode": "NEW"}}, {"fv": {"type": "t", "mode": 1}}, {"fv": {"type": "t", "mode": "KEEP"}}]}"""));
 	}
 }

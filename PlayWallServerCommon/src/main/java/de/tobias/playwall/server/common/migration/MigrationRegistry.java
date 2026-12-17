@@ -137,6 +137,7 @@ public final class MigrationRegistry
 			case JsonMigrationStepForEach forEachStep -> applyToEach(root, forEachStep);
 			case JsonMigrationStepForEachValue forEachValueStep -> applyToEachValue(root, forEachValueStep);
 			case JsonMigrationStepAddToTypedObject typedObjectStep -> addToTypedObject(root, typedObjectStep);
+			case JsonMigrationStepReplaceValueInTypedObject replaceStep -> replaceValueInTypedObject(root, replaceStep);
 		}
 	}
 
@@ -157,9 +158,36 @@ public final class MigrationRegistry
 		JsonPathOperations.add(object, step.path(), step.value());
 	}
 
+	private static void replaceValueInTypedObject(JsonNode root, JsonMigrationStepReplaceValueInTypedObject step)
+	{
+		final JsonNode object = root.at(JsonPointer.compile(step.objectPath()));
+		if(!object.isObject())
+		{
+			return;
+		}
+
+		final JsonNode type = object.at(JsonPointer.compile(step.typeProperty()));
+		if(!step.typeValue().equals(type.asString("")))
+		{
+			return;
+		}
+
+		final JsonNode current = object.at(JsonPointer.compile(step.path()));
+		final JsonNode replacement = step.replacements().get(current);
+		if(replacement != null)
+		{
+			JsonPathOperations.add(object, step.path(), replacement);
+		}
+	}
+
 	private static void applyToEach(JsonNode root, JsonMigrationStepForEach step)
 	{
 		final JsonNode array = root.at(JsonPointer.compile(step.arrayPath()));
+		if(step.optional() && (array.isMissingNode() || array.isNull()))
+		{
+			return;
+		}
+
 		if(array.isMissingNode() || !array.isArray())
 		{
 			throw new MigrationException("Cannot apply for-each at '" + step.arrayPath() + "': target is not an array");

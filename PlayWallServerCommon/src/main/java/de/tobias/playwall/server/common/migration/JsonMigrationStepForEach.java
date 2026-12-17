@@ -5,8 +5,12 @@ package de.tobias.playwall.server.common.migration;
  * addressed relative to each element (e.g. {@code JsonMigrationStepForEach.of("/pads", JsonMigrationStepAdd.of("/active", false))}
  * adds an {@code active: false} property to every pad). The array must already exist; elements are never
  * auto-created. Each element must be an object.
+ *
+ * <p>With {@link #ofOptional(String, JsonMigrationStep)} a missing or {@code null} array is skipped instead of failing
+ * the migration. An existing value that is not an array still fails.
  */
-public record JsonMigrationStepForEach(String arrayPath, JsonMigrationStep step) implements JsonMigrationStep
+public record JsonMigrationStepForEach(String arrayPath, JsonMigrationStep step,
+                                       boolean optional) implements JsonMigrationStep
 {
 	public JsonMigrationStepForEach
 	{
@@ -20,6 +24,11 @@ public record JsonMigrationStepForEach(String arrayPath, JsonMigrationStep step)
 
 	public static JsonMigrationStepForEach of(String arrayPath, JsonMigrationStep step)
 	{
-		return new JsonMigrationStepForEach(arrayPath, step);
+		return new JsonMigrationStepForEach(arrayPath, step, false);
+	}
+
+	public static JsonMigrationStepForEach ofOptional(String arrayPath, JsonMigrationStep step)
+	{
+		return new JsonMigrationStepForEach(arrayPath, step, true);
 	}
 }
