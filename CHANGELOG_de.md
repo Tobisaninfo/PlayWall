@@ -1,5 +1,30 @@
 # Changelog
 
+## 8.4.0 - 2026-12-17
+
+### Features
+
+- PW-190 - Launchpad automatische Farbvorschläge
+- PW-217 - Netzwerk Inspection Tool
+- PW-219 - Launchpad MK2 Support
+- PW-220 - Vollbildmodus
+- PW-221 - Immer im Vordergrund
+- PW-222 - Stop All Action Fade Out konfigurieren
+- PW-225 - Mapping Key auswählen durch Klick auf MIDI Gerät
+- PW-226 - MIDI Taste highlighten passend zur Auswahl der Liste in den Einstellungen
+- PW-227 - Launchpad unterschiedliche Helligkeiten
+- PW-228 - Kachel Löschmodus
+- PW-229 - Kacheln suchen
+- PW-230 - Nach Updates suchen
+- PW-231 - Atomares Schreiben von Dateien
+- PW-233 - Linux AppImage Build
+
+### Bugfixes
+
+- PW-218 - Größe des PlayWall Fensters wird nicht wiederhergestellt beim Neustarten
+- PW-223 - Einstellungen am Mapping werden nicht übernommen, wenn das MIDI Gerät fehlt
+- PW-224 - Kachelnamen behalten beim Zuordnen von Medien
+
 ## 8.3.1 - 2026-10-08
 
 ### Features
