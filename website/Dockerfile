@@ -11,7 +11,7 @@ COPY website/ website/
 WORKDIR /repo/website
 RUN npm run generate
 
-FROM nginx:alpine
+FROM cgr.dev/chainguard/nginx:latest
 COPY --from=build /repo/website/.output/public /usr/share/nginx/html
-COPY website/nginx.conf /etc/nginx/conf.d/default.conf
-EXPOSE 80
+COPY website/nginx.conf /etc/nginx/conf.d/nginx.default.conf
+EXPOSE 8080
