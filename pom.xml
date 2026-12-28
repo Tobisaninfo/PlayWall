@@ -41,7 +41,7 @@
         <log4j2.version>2.26.1</log4j2.version>
         <jansi.version>2.4.3</jansi.version>
 
-        <mapstruct.version>1.6.3</mapstruct.version>
+        <mapstruct.version>1.7.0</mapstruct.version>
 
         <!-- Client -->
         <jlibs.version>4.8.0</jlibs.version>
